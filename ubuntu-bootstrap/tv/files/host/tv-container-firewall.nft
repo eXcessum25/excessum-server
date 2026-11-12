@@ -9,6 +9,14 @@
 # networks here. Priority -10 runs before Docker's iptables-nft filter chains; a drop in any
 # base chain is final.
 
+# KDE Connect (phone remote-input to the tv session) needs the reverse direction too: a LAN
+# device reaching the container. lxdbr0 is a private/NAT'd subnet the LAN's own router knows
+# nothing about, so a phone can't reach the container's IP directly -- it has to target this
+# host's own LAN IP, DNATed here to the container. ufw's `route allow in on <lan-ifc> out on
+# lxdbr0 port 1716` (see 00-host.sh) permits the *forwarding*, this does the address rewrite.
+# NB: hardcodes the container's current DHCP IP. If `tv` is ever deleted/recreated and gets a
+# different lease, update CT_IP below (check with `lxc list tv`).
+
 table inet tv_container
 delete table inet tv_container
 
@@ -16,5 +24,11 @@ table inet tv_container {
     chain forward {
         type filter hook forward priority -10; policy accept;
         iifname "lxdbr0" ip daddr 172.16.0.0/12 counter drop
+    }
+
+    chain prerouting {
+        type nat hook prerouting priority dstnat;
+        iifname { "enp3s0", "wlp2s0" } tcp dport 1716 counter dnat ip to 10.88.0.61:1716
+        iifname { "enp3s0", "wlp2s0" } udp dport 1716 counter dnat ip to 10.88.0.61:1716
     }
 }

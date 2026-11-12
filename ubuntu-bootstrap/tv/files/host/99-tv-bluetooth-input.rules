@@ -1,0 +1,9 @@
+# Installed as /etc/udev/rules.d/99-tv-bluetooth-input.rules.
+# See tv-bt-input-fixup for why this exists: the tv container's logind can't see Bluetooth
+# input hotplugs on its own, so this reacts to the HOST's own (working) uevent for them.
+#
+# --on-active schedules a delayed, deduplicated run instead of blocking udev's own event
+# processing: a second ADD within the 2s window hits "unit already exists" and is ignored,
+# which is the debounce (one physical BT connect can emit more than one ADD, e.g. mouse +
+# generic event node) -- harmless, --collect garbage-collects the transient unit after.
+ACTION=="add", SUBSYSTEM=="input", ENV{ID_BUS}=="bluetooth", ENV{ID_INPUT}=="1", RUN+="/usr/bin/systemd-run --unit=tv-bt-input-fixup --collect --on-active=2 /usr/local/sbin/tv-bt-input-fixup"

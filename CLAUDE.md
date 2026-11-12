@@ -46,7 +46,8 @@ Read `ubuntu-bootstrap/tv/plan.md` first. Setup is `ubuntu-bootstrap/tv/00-host.
 nftables table `inet tv_container`, host logind power-key drop-in), then `01-container.sh` (as alan). tv's home is the host dir
 `/home/alan/tv-home` (idmapped mount). Re-running `01-ufw.sh` wipes the `lxdbr0` rules, so re-run `tv/00-host.sh` after it.
 Container commands: `lxc exec tv -- ...`; update with `lxc exec tv -- pacman -Syu`. `tv/host-install-fallback/` is the unused
-KDE neon host-install alternative.
+KDE neon host-install alternative. Bluetooth input devices (mouse/gamepad) and HDMI audio each hit real container-specific
+bugs to get working -- read `tv/bluetooth.md` and `tv/audio.md` before touching either again.
 
 ## Compose files
 

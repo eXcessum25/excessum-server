@@ -28,6 +28,7 @@ ct_push container/polkit/50-tv-lockdown.rules      /etc/polkit-1/rules.d/50-tv-l
 for f in kdeglobals kscreenlockerrc powerdevilrc; do
   ct_push "container/xdg/$f" "/etc/xdg/$f"
 done
+ct_push container/pipewire/99-tv-hdmi-sink.conf /root/99-tv-hdmi-sink.conf
 ct_push container/setup.sh /root/tv-setup.sh 755
 log "Running setup inside $CT (pacman -Syu + packages, ~4 GB the first time)"
 ct env CT_USER="$CT_USER" CT_UID="$CT_UID" CT_PACKAGES="${CT_PACKAGES[*]}" /root/tv-setup.sh
@@ -48,6 +49,10 @@ add_dev() {  # add_dev <name> <type> key=value...
 }
 add_dev gpu gpu gid="$GID_VIDEO" mode=0660
 add_dev input unix-hotplug subsystem=input gid="$GID_INPUT" mode=0660
+# Bluetooth/gamepad navigation (plasma-bigscreen-inputhandler) needs this to INJECT synthetic
+# key events, separate from "input" above which only exposes EXISTING hardware. See
+# bluetooth.md for how this was found missing.
+add_dev uinput unix-char source=/dev/uinput path=/dev/uinput gid="$GID_INPUT" mode=0660
 for n in /dev/snd/*; do
   [[ -c "$n" ]] && add_dev "snd-$(basename "$n")" unix-char source="$n" path="$n" gid="$GID_AUDIO" mode=0660
 done

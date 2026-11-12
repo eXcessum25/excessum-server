@@ -16,6 +16,13 @@ usermod -aG video,input,audio "$CT_USER"
 passwd -l "$CT_USER" >/dev/null
 passwd -l root >/dev/null
 
+# Works around WirePlumber's own ALSA card-autodetection being broken in this container --
+# see the comments in the file itself (and bluetooth.md/audio.md) for why.
+install -d -o "$CT_USER" -g "$CT_USER" \
+  "/home/$CT_USER/.config" "/home/$CT_USER/.config/pipewire" "/home/$CT_USER/.config/pipewire/pipewire.conf.d"
+install -o "$CT_USER" -g "$CT_USER" -m 0644 \
+  /root/99-tv-hdmi-sink.conf "/home/$CT_USER/.config/pipewire/pipewire.conf.d/99-tv-hdmi-sink.conf"
+
 # The container's own udevd gets no kernel events here; it would only shadow the host's DB.
 systemctl mask systemd-udevd.service systemd-udevd-control.socket systemd-udevd-kernel.socket \
   systemd-udevd-varlink.socket systemd-udev-trigger.service systemd-udev-settle.service
