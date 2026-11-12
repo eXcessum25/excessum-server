@@ -1,0 +1,9 @@
+# Power button / idle: never shut down or suspend (container poweroff = TV dead until host reboot).
+[AC][SuspendAndShutdown][$i]
+PowerButtonAction=0
+AutoSuspendAction=0
+LidAction=0
+SleepMode=0
+[AC][Display][$i]
+TurnOffDisplayWhenIdle=false
+DimDisplayWhenIdle=false

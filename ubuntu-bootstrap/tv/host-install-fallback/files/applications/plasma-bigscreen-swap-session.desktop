@@ -1,0 +1,8 @@
+# Overrides /usr/share/applications/ (XDG lookup prefers /usr/local/share).
+# Hides "swap to full Plasma desktop" from the launcher.
+[Desktop Entry]
+Type=Application
+Name=Plasma Bigscreen
+Exec=plasma-bigscreen-swap-session
+Hidden=true
+NoDisplay=true

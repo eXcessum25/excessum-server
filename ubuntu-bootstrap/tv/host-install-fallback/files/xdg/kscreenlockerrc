@@ -1,0 +1,4 @@
+# The tv user has no password, so a lock screen would lock it out permanently.
+[Daemon][$i]
+Autolock=false
+LockOnResume=false

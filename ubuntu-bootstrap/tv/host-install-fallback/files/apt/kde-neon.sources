@@ -1,0 +1,7 @@
+# KDE neon "user" repo (Plasma 6 / Qt 6 built for Ubuntu 24.04 noble).
+# Only here for Plasma Bigscreen -- see ubuntu-bootstrap/tv/plan.md.
+Types: deb
+URIs: https://archive.neon.kde.org/user
+Suites: noble
+Components: main
+Signed-By: /etc/apt/keyrings/kde-neon.asc

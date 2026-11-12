@@ -51,10 +51,14 @@ vars -- that's the one that bit us when we trialled `tecnativa/docker-socket-pro
 which can only gate whole API sections, not individual routes), archive/export,
 `system prune -a`, networks, swarm.
 
-sudo access is limited to three things: `smartctl -a` on exact disk devices (no
-wildcard trailing args -- that would let `-s off` through), `ufw status`, and
+sudo access is limited to four things: `smartctl -a` on exact disk devices (no
+wildcard trailing args -- that would let `-s off` through), `ufw status`,
 `/usr/local/sbin/hermes-systemctl-status` (validates every argument so
-`-H user@host` can't make root open an SSH connection).
+`-H user@host` can't make root open an SSH connection), and
+`/usr/local/sbin/hermes-tv` (enumerated subcommands only: `status`, `logs`,
+`restart` of the `tv` LXD container's session -- see `ubuntu-bootstrap/tv/plan.md`.
+Runs as root rather than adding hermes to group `lxd`, which is root-equivalent:
+it can mount arbitrary host paths into a new container).
 
 ## Known gaps (accepted, not bugs)
 

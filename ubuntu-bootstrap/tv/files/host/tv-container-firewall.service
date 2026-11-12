@@ -1,0 +1,15 @@
+[Unit]
+Description=Keep the tv LXD container away from Docker-published ports
+Documentation=file:/srv/excessum-server/ubuntu-bootstrap/tv/plan.md
+DefaultDependencies=no
+Before=network-pre.target snap.lxd.daemon.service
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/nftables.d/tv-container.nft
+ExecStop=/usr/sbin/nft delete table inet tv_container
+
+[Install]
+WantedBy=multi-user.target

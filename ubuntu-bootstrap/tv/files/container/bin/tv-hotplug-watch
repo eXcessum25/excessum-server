@@ -1,0 +1,15 @@
+#!/bin/sh
+# Kernel uevents (HDMI hotplug) never reach this container's network namespace, so KWin
+# can't see the TV being switched on. Poll the connector state instead (sysfs returns the
+# kernel's cached value, so this is cheap). When a screen appears, restart the session so
+# KWin picks it up. Disconnects are ignored: KWin keeps the old output until it comes back.
+prev=""
+while :; do
+  cur=$(cat /sys/class/drm/card*-*/status 2>/dev/null | grep -c '^connected$')
+  if [ -n "$prev" ] && [ "$cur" -gt "$prev" ]; then
+    echo "connected outputs $prev -> $cur: restarting tv-session"
+    systemctl restart tv-session.service
+  fi
+  prev=$cur
+  sleep 3
+done

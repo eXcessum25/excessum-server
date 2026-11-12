@@ -1,0 +1,21 @@
+// Inside the tv container. `tv` user: deny EVERY polkit action except a short allowlist.
+// Covers power-off/reboot/suspend (logind), disk mounting (udisks2), network changes,
+// package installs (packagekit/flatpak), systemd unit control, accounts, time/locale, ...
+// Denials are logged (lxc exec tv -- journalctl -u polkit | grep tv-lockdown) so anything legitimately
+// needed can be added to the allowlist later.
+polkit.addRule(function(action, subject) {
+    if (subject.user !== "tv") {
+        return polkit.Result.NOT_HANDLED;
+    }
+    var allowed = [
+        "org.freedesktop.RealtimeKit1.acquire-high-priority",  // PipeWire audio
+        "org.freedesktop.RealtimeKit1.acquire-real-time",      // PipeWire audio
+        "org.freedesktop.login1.inhibit-block-idle",           // video players keeping the screen on
+        "org.freedesktop.login1.inhibit-delay-idle"
+    ];
+    if (allowed.indexOf(action.id) >= 0) {
+        return polkit.Result.NOT_HANDLED;
+    }
+    polkit.log("tv-lockdown: denied " + action.id);
+    return polkit.Result.NO;
+});

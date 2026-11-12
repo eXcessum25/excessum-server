@@ -1,0 +1,10 @@
+[Unit]
+Description=Restart the TV session when a display is connected (no uevents in containers)
+After=tv-session.service
+
+[Service]
+ExecStart=/usr/local/bin/tv-hotplug-watch
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

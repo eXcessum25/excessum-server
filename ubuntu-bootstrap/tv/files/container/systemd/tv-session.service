@@ -1,0 +1,22 @@
+[Unit]
+Description=Plasma Bigscreen session for tv on seat0 (autologin)
+After=systemd-user-sessions.service systemd-logind.service network-online.target
+Wants=network-online.target
+# Don't give up after repeated crashes; just keep retrying slowly.
+StartLimitIntervalSec=0
+
+[Service]
+User=tv
+PAMName=login
+WorkingDirectory=~
+Environment=XDG_SEAT=seat0 XDG_SESSION_TYPE=wayland XDG_SESSION_CLASS=user XDG_SESSION_DESKTOP=KDE XDG_CURRENT_DESKTOP=KDE
+# pam_systemd starts user@1000.service; point Plasma at its bus so it uses the systemd-managed startup.
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+ExecStart=/usr/bin/plasma-bigscreen-wayland
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

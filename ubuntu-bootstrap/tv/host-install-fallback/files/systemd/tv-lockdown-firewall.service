@@ -1,0 +1,15 @@
+[Unit]
+Description=nftables restrictions for the Plasma Bigscreen tv user
+Documentation=file:/srv/excessum-server/ubuntu-bootstrap/tv/plan.md
+DefaultDependencies=no
+Before=network-pre.target display-manager.service
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/nftables.d/tv-lockdown.nft
+ExecStop=/usr/sbin/nft delete table inet tv_lockdown
+
+[Install]
+WantedBy=multi-user.target

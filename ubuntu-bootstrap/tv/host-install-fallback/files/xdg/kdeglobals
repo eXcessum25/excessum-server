@@ -1,0 +1,9 @@
+# KDE "kiosk" restrictions, system-wide ([$i] = users can't override).
+# This is the soft layer -- the hard boundaries are the uid, polkit, ACLs and nftables.
+[KDE Action Restrictions][$i]
+shell_access=false
+run_command=false
+lock_screen=false
+action/lock_screen=false
+action/switch_user=false
+action/start_new_session=false

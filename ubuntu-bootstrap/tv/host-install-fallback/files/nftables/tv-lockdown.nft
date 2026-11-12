@@ -1,0 +1,28 @@
+#!/usr/sbin/nft -f
+# Loopback/local network restrictions for the Plasma Bigscreen `tv` user (uid 2001).
+# Lives in its own table so it never touches ufw's or Docker's rules. NOT loaded via
+# nftables.service -- that unit's /etc/nftables.conf starts with `flush ruleset`, which would
+# wipe ufw + Docker. Loaded by tv-lockdown-firewall.service instead.
+# uids: 0 = root, 2000 = hermes, 2001 = tv. Keep in sync with ubuntu-bootstrap/tv/02-user.sh.
+
+table inet tv_lockdown
+delete table inet tv_lockdown
+
+table inet tv_lockdown {
+    chain output {
+        type filter hook output priority filter; policy accept;
+
+        # Hermes's filtered Docker proxy can start/stop/restart containers and listens on
+        # 127.0.0.1 with no auth: limit it to root + hermes (it was open to every local user).
+        ip daddr 127.0.0.1 tcp dport 2375 meta skuid != { 0, 2000 } reject with tcp reset
+
+        # tv: no Caddy admin API (can rewrite the reverse proxy config).
+        meta skuid 2001 ip daddr 127.0.0.1 tcp dport 2019 reject with tcp reset
+        meta skuid 2001 ip6 daddr ::1 tcp dport { 2019, 2375 } reject with tcp reset
+
+        # tv: no direct access to container IPs on the Docker bridges (e.g. Immich's
+        # valkey has no auth). Published ports on the host IP / localhost still work, which
+        # is how the TV reaches Jellyfin.
+        meta skuid 2001 ip daddr 172.16.0.0/12 reject
+    }
+}

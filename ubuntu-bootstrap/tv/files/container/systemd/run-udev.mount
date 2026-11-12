@@ -1,0 +1,19 @@
+# The host's udev database is handed in by LXD at /mnt/host-udev (an LXD mount straight onto
+# /run/udev would be hidden by the container's own /run tmpfs). logind needs it to know that
+# card0 and the input devices belong to seat0. The container's own udevd is masked: it gets
+# no kernel events here and would only write an empty database.
+[Unit]
+Description=Host udev database (read-only)
+DefaultDependencies=no
+After=local-fs.target
+Before=systemd-logind.service sysinit.target
+ConditionPathExists=/mnt/host-udev/data
+
+[Mount]
+What=/mnt/host-udev
+Where=/run/udev
+Type=none
+Options=bind,ro
+
+[Install]
+WantedBy=sysinit.target

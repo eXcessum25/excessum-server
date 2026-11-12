@@ -1,0 +1,12 @@
+# neon also ships its own builds of some core Ubuntu packages. Without these pins a later
+# `apt upgrade` would, among other things, rebrand the box as "KDE neon" (base-files),
+# swap ubuntu-pro-client for a dummy, and replace the release upgrader and fwupd.
+# libpcre2-8 is loaded by systemd, sshd and nearly everything else via libselinux; neon only
+# offered it as an opportunistic upgrade (the Plasma stack resolves fine without it), so it
+# stays on Ubuntu's build -- a bad build there would take the whole box down.
+# Everything else neon provides (Qt, KF6, Plasma, mesa, wayland, ...) is allowed through --
+# the Plasma 6.8 stack needs those newer libraries.
+# Tested with a dry-run apt resolve against this host on 2026-11-12.
+Package: base-files motd-news-config ubuntu-pro-client ubuntu-pro-client-l10n ubuntu-release-upgrader-core python3-distupgrade fwupd* libfwupd* python3-setuptools python3-pkg-resources python3-packaging libpcre2-8-0
+Pin: origin archive.neon.kde.org
+Pin-Priority: -1

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Narrow caretaker access to the `tv` LXD container (see ubuntu-bootstrap/tv/plan.md). The
+# container has no sudo and locked passwords by design -- hermes gets in via `lxc exec` from
+# the host instead, through this fixed enumerated set of subcommands, same pattern as
+# hermes-systemctl-status and the docker proxy's allow-list. Talking to LXD at all needs
+# group `lxd` or root; this runs as root via sudoers rather than adding hermes to that group,
+# since group lxd is root-equivalent (can mount arbitrary host paths into new containers).
+
+usage() {
+  echo "usage: hermes-tv {status|logs|restart}" >&2
+  exit 1
+}
+
+[[ $# -eq 1 ]] || usage
+
+case "$1" in
+  status)
+    exec /usr/sbin/lxc exec tv -- systemctl --no-pager status tv-session tv-hotplug-watch
+    ;;
+  logs)
+    exec /usr/sbin/lxc exec tv -- journalctl --no-pager -u tv-session -u tv-hotplug-watch -n 200
+    ;;
+  restart)
+    exec /usr/sbin/lxc exec tv -- systemctl restart tv-session
+    ;;
+  *)
+    usage
+    ;;
+esac

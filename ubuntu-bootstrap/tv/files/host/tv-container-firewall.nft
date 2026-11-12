@@ -1,0 +1,20 @@
+#!/usr/sbin/nft -f
+# Installed as /etc/nftables.d/tv-container.nft, loaded by tv-container-firewall.service.
+# Not via nftables.service: its /etc/nftables.conf starts with `flush ruleset`, which would
+# wipe ufw + Docker.
+#
+# ufw already stops the tv container (lxdbr0) reaching host ports except DNS/DHCP + Jellyfin.
+# But Docker-published ports (Immich, *arr, qBittorrent, Filebrowser, ...) are DNATed to the
+# Docker bridges and forwarded before ufw sees them. Drop anything from lxdbr0 to those
+# networks here. Priority -10 runs before Docker's iptables-nft filter chains; a drop in any
+# base chain is final.
+
+table inet tv_container
+delete table inet tv_container
+
+table inet tv_container {
+    chain forward {
+        type filter hook forward priority -10; policy accept;
+        iifname "lxdbr0" ip daddr 172.16.0.0/12 counter drop
+    }
+}

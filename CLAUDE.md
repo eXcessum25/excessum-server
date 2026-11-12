@@ -41,6 +41,13 @@ model, what it deliberately does NOT cover (installing `hermes-agent` itself and
 service), and known gaps. Re-run `01-acls.sh` in that directory after the stack has been up a
 while, to catch secrets newly created by services since the last run.
 
+**TV session (Plasma Bigscreen)**: runs in an unprivileged **LXD container `tv` (Arch Linux)**, not on the host.
+Read `ubuntu-bootstrap/tv/plan.md` first. Setup is `ubuntu-bootstrap/tv/00-host.sh` (root: LXD snap, ufw rules for `lxdbr0`,
+nftables table `inet tv_container`, host logind power-key drop-in), then `01-container.sh` (as alan). tv's home is the host dir
+`/home/alan/tv-home` (idmapped mount). Re-running `01-ufw.sh` wipes the `lxdbr0` rules, so re-run `tv/00-host.sh` after it.
+Container commands: `lxc exec tv -- ...`; update with `lxc exec tv -- pacman -Syu`. `tv/host-install-fallback/` is the unused
+KDE neon host-install alternative.
+
 ## Compose files
 
 | File | Contents |
@@ -109,7 +116,8 @@ Immich uploads are NOT covered by this job.
 
 ## Notes for Hermes (home server assistant)
 
-- Hermes runs as user `hermes` with restricted access: Docker via a filtered proxy, logs via `hermes-docker-logs <name>`.
+- Hermes runs as user `hermes` with restricted access: Docker via a filtered proxy, logs via `hermes-docker-logs <name>`,
+  the `tv` container via `sudo hermes-tv {status|logs|restart}` (never `lxc` directly or group `lxd`, which is root-equivalent).
 - Git needs `safe.directory` for this repo (ownership differs from the hermes user).
 - Prefer read-only investigation first; propose changes to compose/.env as diffs for Alan to approve.
 - Don't commit or run `./run.sh` without Alan's say-so.
