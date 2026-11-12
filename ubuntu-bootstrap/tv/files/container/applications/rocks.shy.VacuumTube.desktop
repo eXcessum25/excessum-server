@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=VacuumTube
+Exec=/opt/VacuumTube/vacuumtube --ozone-platform=wayland %U
+Terminal=false
+Type=Application
+Icon=vacuumtube
+StartupWMClass=rocks.shy.VacuumTube
+Categories=AudioVideo;
+Keywords=YouTube;YT;
+Comment=YouTube for TV, on your PC

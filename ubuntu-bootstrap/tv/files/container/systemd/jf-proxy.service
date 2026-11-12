@@ -1,0 +1,7 @@
+[Unit]
+Description=Forward to Jellyfin on the LXD host
+Requires=jf-proxy.socket
+After=jf-proxy.socket
+
+[Service]
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd 10.88.0.1:8096

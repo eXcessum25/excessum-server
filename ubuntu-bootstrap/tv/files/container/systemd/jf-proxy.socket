@@ -1,0 +1,8 @@
+[Unit]
+Description=localhost:80 -> Jellyfin on the host (so no colon is needed when typing the address)
+
+[Socket]
+ListenStream=127.0.0.1:80
+
+[Install]
+WantedBy=sockets.target

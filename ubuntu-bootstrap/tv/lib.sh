@@ -13,7 +13,7 @@ CT_USER="tv"                             # user inside the container
 CT_UID=1000                              # == alan's host uid: the home mount is idmapped (shift=true),
                                          # so host 1000 <-> container 1000, no extra idmap config
 CT_HOME_HOST="/home/${PRIMARY_USER}/tv-home"   # host dir mounted as /home/tv in the container
-CT_MEMORY="3GiB"
+CT_MEMORY="4GiB"
 CT_CPU_PRIORITY=5                        # 0-10, default 10: the server's own work wins under load
 CT_PROCESSES=2000
 
@@ -23,6 +23,7 @@ CT_PACKAGES=(
   pipewire pipewire-pulse wireplumber     # HDMI audio
   mesa vulkan-intel intel-media-driver    # Alder Lake-N GL/Vulkan/VA-API
   qt6-wayland xdg-desktop-portal-kde
+  plasma-keyboard                          # on-screen keyboard (Bigscreen ships none)
   noto-fonts noto-fonts-emoji breeze breeze-icons
 )
 
