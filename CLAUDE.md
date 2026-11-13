@@ -83,6 +83,7 @@ Plex, Overseerr, Tautulli and Emby have been removed (replaced by Jellyfin/Jelly
 - **Host network:** Jellyfin, Jellyseerr, Caddy, qbit-force-seed.
 - VPN trouble is caught by Hermes' daily health check (`projects/health-check/health_check.py`, 07:30, Telegram), not by Healthchecks/ntfy (removed).
 - Jellyfin: VAAPI hardware transcoding on, Trakt plugin removed, UDP 7359 open for client discovery. Subtitles are embedded in releases (no Bazarr).
+- Quality profiles: Radarr has only "HD Bluray + WEB", Sonarr only "WEB-1080p" (both Recyclarr-managed). "Any" and other defaults were deliberately deleted so nothing can be added on the wrong profile -- do not recreate them.
 
 ## Storage
 
