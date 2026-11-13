@@ -21,11 +21,14 @@ ct curl -sfI -m 5 https://archlinux.org >/dev/null || die "$CT has no internet (
 ct_push container/systemd/tv-session.service       /etc/systemd/system/tv-session.service
 ct_push container/systemd/tv-hotplug-watch.service /etc/systemd/system/tv-hotplug-watch.service
 ct_push container/systemd/run-udev.mount           /etc/systemd/system/run-udev.mount
+# localhost:80 -> Jellyfin on the host, so typing the server address needs no ':' (KDE Connect's keyboard drops Shift).
+ct_push container/systemd/jf-proxy.socket          /etc/systemd/system/jf-proxy.socket
+ct_push container/systemd/jf-proxy.service         /etc/systemd/system/jf-proxy.service
 ct_push container/bin/tv-hotplug-watch             /usr/local/bin/tv-hotplug-watch 755
 ct_push container/logind/50-tv-keys.conf           /etc/systemd/logind.conf.d/50-tv-keys.conf
 ct_push container/logind/60-kill-user-processes.conf /etc/systemd/logind.conf.d/60-kill-user-processes.conf
 ct_push container/polkit/50-tv-lockdown.rules      /etc/polkit-1/rules.d/50-tv-lockdown.rules
-for f in kdeglobals kscreenlockerrc powerdevilrc; do
+for f in kdeglobals kscreenlockerrc powerdevilrc kwinrc; do
   ct_push "container/xdg/$f" "/etc/xdg/$f"
 done
 ct_push container/pipewire/99-tv-hdmi-sink.conf /root/99-tv-hdmi-sink.conf

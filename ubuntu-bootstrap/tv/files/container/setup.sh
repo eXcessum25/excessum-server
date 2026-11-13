@@ -32,5 +32,5 @@ systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target 
   suspend-then-hibernate.target ctrl-alt-del.target
 
 systemctl daemon-reload
-systemctl enable run-udev.mount tv-session.service tv-hotplug-watch.service
+systemctl enable run-udev.mount tv-session.service tv-hotplug-watch.service jf-proxy.socket
 echo "setup.sh done"
