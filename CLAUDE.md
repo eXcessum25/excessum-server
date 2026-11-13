@@ -41,6 +41,12 @@ model, what it deliberately does NOT cover (installing `hermes-agent` itself and
 service), and known gaps. Re-run `01-acls.sh` in that directory after the stack has been up a
 while, to catch secrets newly created by services since the last run.
 
+**Remote access (Herdr)**: `ubuntu-bootstrap/herdr/install.sh`, as root, after this repo is cloned to its final
+path. Installs [herdr-core](https://herdr.dev) (`hc`) for alan as a systemd `--user` service (plus login
+lingering, so it's up right after a reboot with nobody logged in) -- a persistent terminal/agent server that
+a Herdr phone or desktop app reaches over plain SSH. See `ubuntu-bootstrap/herdr/README.md` for what it does
+NOT cover (pairing a specific app, Tailscale -- deferred for now, LAN-only).
+
 **TV session (Plasma Bigscreen)**: runs in an unprivileged **LXD container `tv` (Arch Linux)**, not on the host.
 Read `ubuntu-bootstrap/tv/plan.md` first. Setup is `ubuntu-bootstrap/tv/00-host.sh` (root: LXD snap, ufw rules for `lxdbr0`,
 nftables table `inet tv_container`, host logind power-key drop-in), then `01-container.sh` (as alan). tv's home is the host dir
