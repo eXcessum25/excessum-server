@@ -50,6 +50,9 @@ container loses DNS/DHCP. Re-run `00-host.sh` afterwards.
 - **HDMI hotplug.** For the same reason KWin never hears "monitor connected". `tv-hotplug-watch` polls
   `/sys/class/drm/*/status` every 3 s. When the number of connected outputs goes up, it restarts
   `tv-session`. This covers the "TV was off when the server booted" case.
+- **Bluetooth input hotplug.** Same root cause: LXD creates the node, but nothing in the container
+  hears about it. `tv-udev-forward` (host service) re-sends the host's udev event for each BT input
+  add/remove inside the container, and logind/KWin/SDL take it live. Details in `bluetooth.md`.
 - **Power keys.** The container shares the host's input devices, so the host's logind sees a remote's
   power key too. Both logind instances ignore it (`files/host/logind-tv-keys.conf`,
   `files/container/logind/50-tv-keys.conf`). PowerDevil is also set to do nothing, and polkit inside the

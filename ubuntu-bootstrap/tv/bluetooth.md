@@ -44,6 +44,16 @@ node gets forwarded into the container the same way a wired USB device would, vi
   with the agent fix above, if an earlier pair attempt partially completed (e.g. the device's
   radio dropped mid-handshake). Fix: `bluetoothctl remove <MAC>`, then pair again fresh while
   the device is actively in pairing mode. This is what actually fixed the mouse.
+- **Keyboards with passkey entry (Logitech MX Keys S, 2026-11-13)** needed three things: the
+  adapter **`pairable on`** (it reverts to off; with it off the keyboard drops the link at once
+  with `AuthenticationCanceled`), an agent registered **and set default before** `pair` in one
+  long-lived bluetoothctl (`--agent X pair` in one shot was too late), and the keyboard
+  **within ~1 m of the server** for the first pairing. At the desk it reached the dongle at
+  -72 dBm and `btmon` showed the link dying ~200 ms after connect with `0x3e Connection Failed
+  to be Established` while the keyboard was still advertising -- radio, not pairing. The dongle
+  sits on a USB 3 port (interferes with 2.4 GHz); a short USB extension cable would help if
+  range is a problem day to day. Easy-Switch keyboards: *hold* the slot key ~3 s for pairing
+  mode; a short press on an empty slot does nothing. Ignore Windows' Swift Pair pop-up.
 - **Devices idle-disconnect** after a bit of inactivity (observed on both the mouse and the
   controller). This is normal BT power-saving, not a bug -- `trust`ed devices should
   auto-reconnect on their own when next used, but the sections below matter every time they do.
@@ -77,7 +87,9 @@ caught them. A Bluetooth device reconnecting even a few seconds after boot loses
 every time, including after a full container restart (BT reconnection timing isn't
 synchronized with logind's startup at all).
 
-**The fix** (confirmed working for the mouse, should generalize to any BT input device):
+**The fix (current, 2026-11-13): `tv-udev-forward`** -- see the next section. What follows
+directly below is the *original* workaround (restart logind + KWin), kept for the record; it
+was replaced because restarting KWin kills every running app on each BT (re)connect.
 
 1. `lxc exec tv -- systemctl restart systemd-logind` -- forces a fresh enumeration, now that
    the device is actually present. Confirmed via `loginctl seat-status seat0` listing it
@@ -97,21 +109,44 @@ synchronized with logind's startup at all).
    to leave the display briefly black until the next full container restart, presumably from
    killing it mid-frame/mid-DRM-state rather than letting it exit cleanly.
 
-This two-step dance is now **automated** -- see below.
+### Current fix: `tv-udev-forward` (live hotplug, no restarts)
 
-### Automated: `tv-bt-input-fixup`
+`files/host/tv-udev-forward` (host service `tv-udev-forward.service`, installed by
+`00-host.sh`) follows `udevadm monitor --udev` on the host and, for every Bluetooth input
+`add`/`remove` (`ID_BUS=bluetooth`, or a DEVPATH under `/bluetooth/` or BLE `/misc/uhid/`),
+re-sends the same event **inside the container** in libudev's wire format on
+`NETLINK_KOBJECT_UEVENT` group 2 (`lxc exec tv -- python3 -c ...`, as container root). The
+container's logind, KWin/libinput and SDL accept it exactly like a real udevd broadcast and
+pick the device up live. For `add` it first waits (up to 5 s) for LXD's `unix-hotplug` to
+create the node in the container, so nothing tries to open a node that isn't there yet.
 
-`files/host/99-tv-bluetooth-input.rules` (installed as
-`/etc/udev/rules.d/99-tv-bluetooth-input.rules` by `00-host.sh`) fires on every
-`ACTION=="add"` Bluetooth input event *on the host* (the host, unlike the container, gets
-these events fine) and schedules `files/host/tv-bt-input-fixup` via
-`systemd-run --on-active=2s` -- the 2s delay both debounces (one physical BT connect can emit
-more than one `ADD`; a second trigger within the window just hits "unit already exists" and
-is ignored) and gives BLE GATT service discovery a moment to settle. The script does exactly
-the two steps above. Its log is `/var/log/tv-bt-input-fixup.log` on the host.
+Verified 2026-11-13 with the Xbox controller (SDL path), MX Master 3S (KWin/libinput) and
+MX Keys S: each worked within ~2 s of connecting, KWin kept the same PID, nothing restarted.
+Proven along the way: sending from inside the container passes sd-device's credential check and
+its BPF filters (subsystem hash + tag bloom), checked with filtered `udevadm monitor`s.
 
-In practice: turn a paired/trusted BT device on, wait ~2-3 seconds, it should just work. If it
-doesn't, check that log first.
+- Log: `journalctl -u tv-udev-forward` (one line per forwarded event).
+- Devices already connected when the service/container starts aren't replayed automatically
+  (a container boot enumerates them itself). Manual replay if ever needed:
+  `sudo /usr/local/sbin/tv-udev-forward --replay-connected` (may duplicate a device the session
+  already has).
+- The old hook (`99-tv-bluetooth-input.rules` + `tv-bt-input-fixup`, which restarted logind and
+  KWin) is removed from `/etc` by `00-host.sh`; its repo files stay until the forwarder has had
+  some real use, then delete them.
+
+In practice: turn a paired/trusted BT device on, it works within a couple of seconds. If it
+doesn't, check the journal above first.
+
+### Controller stops navigating while Jellyfin/Steam is open (not a hotplug bug)
+
+`plasma-bigscreen-inputhandler` stops translating the controller into navigation **whenever any
+other process has the controller open** (`AutoSuppressInput`, default on, source
+`inputhandler/sdlcontroller.cpp`: `m_autoSuppressInput && hasOtherProcesses()`) -- regardless of
+which window has focus. "Home" only hides the app, which keeps the device open (Steam always does
+while running), so navigation stays dead on the home screen; the Home button itself still works.
+Fix: **quit** the app (Steam: Power > Exit Steam), and the controller is handed back instantly.
+Turning `AutoSuppressInput` off (`~/.config/plasma-bigscreen-inputhandlerrc`, `[General]`) would
+double every press inside Steam/games, so it stays on.
 
 ## The gamepad's extra layer: `uinput`
 
@@ -147,12 +182,8 @@ Plasma Bigscreen, exiting` otherwise) -- the real session sets this via
 `plasma-bigscreen-common-env`, sourced by `/usr/bin/plasma-bigscreen-wayland` before it execs
 `startplasma-wayland`.
 
-**Status as of writing**: detection confirmed working, `uinput` gap fixed and persisted into
-`01-container.sh`, and the logind/kwin fixup above (which the gamepad needs just as much as
-the mouse) is now automatic via `tv-bt-input-fixup`. Re-verify actual on-screen navigation
-with the controller works end-to-end next time it's reconnected -- the mouse was the one
-explicitly confirmed working after all pieces were in place; the controller's final
-confirmation got lost in the back-and-forth of fixing several things at once.
+**Status (2026-11-13)**: on-screen navigation with the Xbox controller confirmed end-to-end,
+hotplugged live via `tv-udev-forward`.
 
 ## Debugging tools that were useful
 

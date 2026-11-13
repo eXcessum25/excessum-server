@@ -44,11 +44,19 @@ systemctl restart tv-container-firewall.service
 # Takes effect at the next reboot (restarting logind on a live box isn't worth the risk).
 install_file host/logind-tv-keys.conf /etc/systemd/logind.conf.d/50-tv-keys.conf
 
-# ── auto-fixup when a Bluetooth input device (re)connects to the tv container ──
-# See tv-bt-input-fixup for the why. This is what makes BT mouse/controller reconnects work
-# without a manual logind-restart + kwin-respawn dance every single time.
-install_file host/tv-bt-input-fixup /usr/local/sbin/tv-bt-input-fixup 755
-install_file host/99-tv-bluetooth-input.rules /etc/udev/rules.d/99-tv-bluetooth-input.rules
-udevadm control --reload-rules
+# ── Bluetooth input hotplug into the tv container ─────────────────────────────
+# The container never gets uevents; tv-udev-forward replays the host's udev events for BT
+# input devices inside it, so logind/KWin/SDL pick them up live. See bluetooth.md.
+install_file host/tv-udev-forward /usr/local/sbin/tv-udev-forward 755
+install_file host/tv-udev-forward.service /etc/systemd/system/tv-udev-forward.service
+systemctl daemon-reload
+systemctl enable tv-udev-forward.service
+systemctl restart tv-udev-forward.service
+# Retire the old hook (restarted logind + KWin on every connect, killing running apps).
+if [[ -f /etc/udev/rules.d/99-tv-bluetooth-input.rules ]]; then
+  backup_file /etc/udev/rules.d/99-tv-bluetooth-input.rules
+  rm -f /etc/udev/rules.d/99-tv-bluetooth-input.rules
+  udevadm control --reload-rules
+fi
 
 log "Host side done. Next, as ${PRIMARY_USER} (log out/in first if just added to group lxd): ./01-container.sh"

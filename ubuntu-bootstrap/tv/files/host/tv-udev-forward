@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Forward the host's udev events for Bluetooth input devices into the tv container.
+
+Why: the tv container (unprivileged LXD) never gets uevents - the kernel only delivers them to
+the init network namespace, and LXD only injects them for USB devices. LXD's unix-hotplug does
+create the /dev/input node inside the container, but logind, KWin/libinput and SDL inside never
+hear about it, so a Bluetooth mouse/keyboard/controller that (re)connects is ignored until the
+session restarts. (The old workaround, tv-bt-input-fixup, restarted logind + KWin on every
+connect, killing every running app.)
+
+How: follow `udevadm monitor --udev` on the host, and for each Bluetooth input add/remove, send
+the same event in libudev's own wire format on NETLINK_KOBJECT_UEVENT group 2 *from inside the
+container* (`lxc exec tv -- python3 -c ...`, as container root). sd-device/libudev monitors in
+the container accept it exactly like a real udevd broadcast. Verified 2026-11-13 with an Xbox
+controller (SDL), an MX Master 3S (KWin/libinput) - live, no restarts. See ../../bluetooth.md.
+
+Python 3 stdlib only. Usage:
+  tv-udev-forward                    run as the service does
+  tv-udev-forward --replay-connected send "add" for every Bluetooth input device connected now
+                                     (manual recovery; may duplicate devices the session already has)
+"""
+import os
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import queue
+
+CONTAINER = "tv"
+LXC = shutil.which("lxc") or "/snap/bin/lxc"
+NODE_WAIT_S = 5.0
+
+# Runs inside the container as root: build the libudev wire message, send it on udev group 2.
+# Wire format: systemd src/libsystemd/sd-device/device-monitor.c (header + KEY=value\0 body;
+# subsystem/devtype hashes + tag bloom are what the listeners' BPF filters match on).
+INJECTOR = r'''
+import socket, struct, sys
+def murmur2(d, seed=0):
+    m, M = 0x5BD1E995, 0xFFFFFFFF
+    h = (seed ^ len(d)) & M; i = 0
+    while len(d) - i >= 4:
+        k = struct.unpack_from("<I", d, i)[0]
+        k = (k * m) & M; k ^= k >> 24; k = (k * m) & M
+        h = (h * m) & M; h ^= k; i += 4
+    r = len(d) - i
+    if r == 3: h ^= d[i + 2] << 16
+    if r >= 2: h ^= d[i + 1] << 8
+    if r >= 1:
+        h ^= d[i]; h = (h * m) & M
+    h ^= h >> 13; h = (h * m) & M; h ^= h >> 15
+    return h
+props = dict(a.split("=", 1) for a in sys.argv[1:])
+body = b"".join(f"{k}={v}".encode() + b"\0" for k, v in props.items())
+bloom = 0
+for t in props.get("TAGS", "").strip(":").split(":"):
+    if t:
+        h = murmur2(t.encode())
+        for sh in (0, 6, 12, 18):
+            bloom |= 1 << ((h >> sh) & 63)
+sub, dt = props.get("SUBSYSTEM", ""), props.get("DEVTYPE", "")
+hdr = (b"libudev\0" + struct.pack(">I", 0xFEEDCAFE) + struct.pack("=III", 40, 40, len(body))
+       + struct.pack(">IIII", murmur2(sub.encode()) if sub else 0, murmur2(dt.encode()) if dt else 0,
+                     bloom >> 32, bloom & 0xFFFFFFFF))
+s = socket.socket(socket.AF_NETLINK, socket.SOCK_RAW, 15)
+s.sendto(hdr + body, (0, 2))
+'''
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+def is_bt_input(p):
+    if p.get("SUBSYSTEM") != "input":
+        return False
+    path = p.get("DEVPATH", "")
+    # Classic BT devices sit under the adapter (.../bluetooth/hci0/...); BLE HID (mice, keyboards)
+    # are uhid devices under /devices/virtual/misc/uhid. Never the host's own keyboard/buttons.
+    return p.get("ID_BUS") == "bluetooth" or "/bluetooth/" in path or "/misc/uhid/" in path
+
+
+def lxc_exec(*args, timeout=10):
+    return subprocess.run([LXC, "exec", CONTAINER, "--", *args], capture_output=True, text=True,
+                          timeout=timeout)
+
+
+def container_running():
+    try:
+        r = subprocess.run([LXC, "list", CONTAINER, "--format", "csv", "-c", "s"],
+                           capture_output=True, text=True, timeout=10)
+        return r.stdout.strip() == "RUNNING"
+    except Exception:
+        return False
+
+
+def wait_for_node(devname):
+    end = time.monotonic() + NODE_WAIT_S
+    while time.monotonic() < end:
+        try:
+            if lxc_exec("test", "-e", devname, timeout=5).returncode == 0:
+                return True
+        except subprocess.TimeoutExpired:
+            pass
+        time.sleep(0.1)
+    return False
+
+
+def forward(p):
+    action, devpath, devname = p.get("ACTION"), p.get("DEVPATH", ""), p.get("DEVNAME", "")
+    short = devpath.rsplit("/", 2)
+    label = f"{action} {'/'.join(short[-2:])} {devname}".strip()
+    if not container_running():
+        log(f"skip (container not running): {label}")
+        return
+    # LXD creates the node in the container itself (unix-hotplug), slightly after the host event.
+    # Announcing before the node exists would make listeners fail to open it.
+    if action == "add" and devname and not wait_for_node(devname):
+        log(f"skip (no {devname} in container after {NODE_WAIT_S:.0f}s): {label}")
+        return
+    try:
+        r = lxc_exec("python3", "-c", INJECTOR, *[f"{k}={v}" for k, v in p.items()])
+        log(f"forwarded: {label}" if r.returncode == 0
+            else f"FAILED ({r.returncode}): {label}: {r.stderr.strip()[-300:]}")
+    except Exception as e:
+        log(f"FAILED: {label}: {e}")
+
+
+def worker(q):
+    # One at a time, in order: a parent inputN must be announced before its eventN children.
+    while True:
+        p = q.get()
+        try:
+            forward(p)
+        except Exception as e:  # never die on one bad event
+            log(f"error forwarding {p.get('DEVPATH')}: {e}")
+
+
+def monitor(q):
+    proc = subprocess.Popen(["udevadm", "monitor", "--udev", "--subsystem-match=input", "--property"],
+                            stdout=subprocess.PIPE, text=True, bufsize=1)
+    log(f"watching host udev for Bluetooth input devices -> container {CONTAINER}")
+    props = None
+    for line in proc.stdout:
+        line = line.rstrip("\n")
+        if line.startswith("UDEV "):
+            props = {}
+        elif not line:
+            if props and props.get("ACTION") in ("add", "remove") and is_bt_input(props):
+                q.put(props)
+            props = None
+        elif props is not None and "=" in line:
+            k, _, v = line.partition("=")
+            props[k] = v
+    sys.exit(f"udevadm monitor exited ({proc.wait()})")
+
+
+def replay_connected():
+    found = []
+    for name in sorted(os.listdir("/sys/class/input")):
+        r = subprocess.run(["udevadm", "info", "--query=property", f"/sys/class/input/{name}"],
+                           capture_output=True, text=True)
+        p = dict(l.split("=", 1) for l in r.stdout.splitlines() if "=" in l)
+        if is_bt_input(p):
+            found.append({"ACTION": "add", **p})
+    if not found:
+        log("no Bluetooth input devices connected")
+    # parents (inputN) before their children (eventN/mouseN/jsN)
+    for p in sorted(found, key=lambda p: p.get("DEVPATH", "").count("/")):
+        forward(p)
+
+
+if __name__ == "__main__":
+    if "--replay-connected" in sys.argv:
+        replay_connected()
+        sys.exit(0)
+    q = queue.Queue()
+    threading.Thread(target=worker, args=(q,), daemon=True).start()
+    monitor(q)
