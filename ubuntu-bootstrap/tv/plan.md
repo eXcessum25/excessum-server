@@ -101,6 +101,12 @@ container loses DNS/DHCP. Re-run `00-host.sh` afterwards.
       logind drop-in is active).
 - [ ] Jellyfin plays a film. Check CPU on the host and that a transcode on another client still works.
 - [ ] `lxc exec tv -- journalctl -u polkit | grep tv-lockdown`: anything legitimate refused?
+- [x] Bluetooth controller, mouse and keyboard work within ~2 s of (re)connecting, no session restart
+      (`tv-udev-forward`, 2026-11-13).
+- [x] Controller navigates the home screen while Steam/Jellyfin run in the background, and the app gets
+      it back when reselected via Home > Tasks (`tv-controller-handback`, 2026-11-13).
+- [x] Jellyfin navigable with the controller (TV layout + Enable gamepad; see `bluetooth.md`).
+- [ ] A game end to end at 6 GiB: launch from Steam, Home, use the home screen, back via Tasks, no OOM.
 
 ## Maintenance
 

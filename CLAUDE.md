@@ -53,7 +53,10 @@ nftables table `inet tv_container`, host logind power-key drop-in), then `01-con
 `/home/alan/tv-home` (idmapped mount). Re-running `01-ufw.sh` wipes the `lxdbr0` rules, so re-run `tv/00-host.sh` after it.
 Container commands: `lxc exec tv -- ...`; update with `lxc exec tv -- pacman -Syu`. `tv/host-install-fallback/` is the unused
 KDE neon host-install alternative. Bluetooth input devices (mouse/gamepad) and HDMI audio each hit real container-specific
-bugs to get working -- read `tv/bluetooth.md` and `tv/audio.md` before touching either again.
+bugs to get working -- read `tv/bluetooth.md` and `tv/audio.md` before touching either again. BT input hotplug is the
+host service `tv-udev-forward` (replays the host's udev events inside the container); the KWin script
+`tv-controller-handback` lets the controller drive the home screen while Steam/Jellyfin hold it. Container memory limit is
+6 GiB (`CT_MEMORY` in `tv/lib.sh`).
 
 ## Compose files
 
