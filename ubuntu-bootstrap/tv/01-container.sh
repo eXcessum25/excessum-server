@@ -31,6 +31,12 @@ ct_push container/polkit/50-tv-lockdown.rules      /etc/polkit-1/rules.d/50-tv-l
 for f in kdeglobals kscreenlockerrc powerdevilrc kwinrc; do
   ct_push "container/xdg/$f" "/etc/xdg/$f"
 done
+# KWin script: controller navigates the home screen while Steam/Jellyfin hold it in the background
+# (enabled in /etc/xdg/kwinrc [Plugins]). See bluetooth.md.
+ct_push container/kwin/tv-controller-handback/metadata.json \
+  /usr/share/kwin/scripts/tv-controller-handback/metadata.json
+ct_push container/kwin/tv-controller-handback/contents/ui/main.qml \
+  /usr/share/kwin/scripts/tv-controller-handback/contents/ui/main.qml
 ct_push container/pipewire/99-tv-hdmi-sink.conf /root/99-tv-hdmi-sink.conf
 ct_push container/setup.sh /root/tv-setup.sh 755
 log "Running setup inside $CT (pacman -Syu + packages, ~4 GB the first time)"

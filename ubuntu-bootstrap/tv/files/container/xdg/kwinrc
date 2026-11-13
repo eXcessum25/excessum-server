@@ -1,2 +1,5 @@
 [Wayland]
 InputMethod=/usr/share/applications/org.kde.plasma.keyboard.desktop
+
+[Plugins]
+tv-controller-handbackEnabled=true

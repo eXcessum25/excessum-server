@@ -144,9 +144,21 @@ other process has the controller open** (`AutoSuppressInput`, default on, source
 `inputhandler/sdlcontroller.cpp`: `m_autoSuppressInput && hasOtherProcesses()`) -- regardless of
 which window has focus. "Home" only hides the app, which keeps the device open (Steam always does
 while running), so navigation stays dead on the home screen; the Home button itself still works.
-Fix: **quit** the app (Steam: Power > Exit Steam), and the controller is handed back instantly.
+**Fix: KWin script `tv-controller-handback`** (`files/container/kwin/`, pushed by `01-container.sh`
+to `/usr/share/kwin/scripts/`, enabled in `/etc/xdg/kwinrc [Plugins]`). It drives the input
+handler's own D-Bus switch `begin/endIgnoreSuppression` (the one the Home overlay uses while open)
+from the active window: home screen / Bigscreen shell active -> ignore suppression (controller
+navigates Bigscreen, re-asserted every 1.5 s because the overlay clears the single flag when it
+closes); any app window active -> release (the app owns the controller again). So you can leave
+a game, use the home screen, and switch back via Home > Tasks. Log lines:
+`lxc exec tv -- journalctl | grep tv-controller-handback`.
+
+Without it: **quit** the app (Steam: Power > Exit Steam; or Home > Tasks > hold A ~1 s on the app).
 Turning `AutoSuppressInput` off (`~/.config/plasma-bigscreen-inputhandlerrc`, `[General]`) would
 double every press inside Steam/games, so it stays on.
+
+Memory: Steam (~2.7 GB) + a game + the YouTube app OOM-killed Steam at the old 4 GiB container
+limit (2026-11-13); now 6 GiB (`CT_MEMORY` in `lib.sh`).
 
 ## The gamepad's extra layer: `uinput`
 
