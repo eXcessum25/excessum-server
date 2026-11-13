@@ -20,7 +20,7 @@ The earlier plan, which installed Plasma on the host from the KDE neon repo, is 
 | Session | `tv-session.service` in the container: PAM `login` on seat0 → `plasma-bigscreen-wayland`. Restarts on exit. No display manager. |
 | Display/input | LXD `gpu` + `unix-hotplug` (input) + `unix-char` (each `/dev/snd/*`). KWin gets them through the container's logind. |
 | Alan's access | Host dir `/home/alan/tv-home` mounted as the container's `/home/tv` with `shift=true` (idmapped). Host uid 1000 (alan) = container uid 1000 (tv), so it's plain read/write both ways. |
-| No `/srv` | The container sees no host filesystem except `tv-home` and the read-only udev database. |
+| No `/srv` (one exception) | The container sees no host filesystem except `tv-home`, the read-only udev database and, since 2026-11-13, `/srv/storage/media/roms` **read-only** at `/home/tv/ROMs` (emulator ROMs; Alan's call). |
 | Network | NAT on `lxdbr0` (10.88.0.0/24). From the host, only DNS/DHCP and Jellyfin :8096 are reachable. No route to Docker-published ports. Internet + LAN allowed. |
 | Limits | 3 GiB RAM, CPU priority 5/10, 2000 processes. Autostarts 10 s after LXD. |
 | CEC | Skipped for now (see Future). |
@@ -60,7 +60,8 @@ container loses DNS/DHCP. Re-run `00-host.sh` afterwards.
 
 ## Lockdown layers
 
-1. **Container boundary.** Unprivileged: no host filesystem apart from `tv-home` and the udev DB. Not
+1. **Container boundary.** Unprivileged: no host filesystem apart from `tv-home`, the udev DB and the
+   read-only ROMs folder (`/srv/storage/media/roms`, nothing else under `/srv`). Not
    in the host's docker, sudo or render groups. Can't see host processes.
 2. **Network.**
    - ufw on `lxdbr0` allows only 53, 67/udp and 8096/tcp to the host. Host SSH, the Hermes Docker

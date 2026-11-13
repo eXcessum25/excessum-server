@@ -79,6 +79,14 @@ fi
 [[ "$(stat -c %u "$CT_HOME_HOST")" == "$CT_UID" ]] || die "$CT_HOME_HOST must be owned by uid $CT_UID"
 add_dev home disk source="$CT_HOME_HOST" path="/home/${CT_USER}" shift=true
 
+# ── ROMs: the one exception to "no /srv access", read-only (Alan's call, 2026-11-13) ──
+# No shift=true: idmapped mounts don't work on the mergerfs (FUSE) pool, and read-only access
+# doesn't need it -- files show as nobody:nobody in the container but are world-readable.
+# Create it as root if missing: mergerfs creates on the emptiest disk (das2, whose root is root-owned):
+#   sudo install -d -m 755 -o alan -g alan /srv/storage/media/roms
+[[ -d "$CT_ROMS_HOST" ]] || die "$CT_ROMS_HOST missing; create it first (see comment above)"
+add_dev roms disk source="$CT_ROMS_HOST" path="/home/${CT_USER}/ROMs" readonly=true
+
 # ── limits + autostart ────────────────────────────────────────────────────────
 lxc config set "$CT" limits.memory="$CT_MEMORY" limits.cpu.priority="$CT_CPU_PRIORITY" \
   limits.processes="$CT_PROCESSES" boot.autostart=true boot.autostart.delay=10

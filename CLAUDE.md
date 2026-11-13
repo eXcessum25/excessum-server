@@ -89,7 +89,7 @@ Plex, Overseerr, Tautulli and Emby have been removed (replaced by Jellyfin/Jelly
 ```
 /                      ubuntu-vg LV, ~231G  (Docker, this repo + app configs)
 /srv/storage/disks/das1, das2   physical data disks (~13T each)
-/srv/storage/media     mergerfs pool of das1+das2 (movies, tv, tv-uk, personal, backups)
+/srv/storage/media     mergerfs pool of das1+das2 (movies, tv, tv-uk, personal, backups, roms)
 /srv/storage/downloads dedicated disk (qBittorrent)
 /srv/storage/cctv      dedicated disk (Frigate)
 ```
