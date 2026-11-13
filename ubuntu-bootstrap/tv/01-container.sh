@@ -31,6 +31,9 @@ ct_push container/polkit/50-tv-lockdown.rules      /etc/polkit-1/rules.d/50-tv-l
 for f in kdeglobals kscreenlockerrc powerdevilrc kwinrc; do
   ct_push "container/xdg/$f" "/etc/xdg/$f"
 done
+# Input handler must not start before the xdg portal answers, or the controller does nothing.
+ct_push container/systemd-user/inputhandler-wait-portal.conf \
+  "/etc/systemd/user/app-org.kde.plasma.bigscreen.inputhandler@.service.d/10-wait-portal.conf"
 # KWin script: controller navigates the home screen while Steam/Jellyfin hold it in the background
 # (enabled in /etc/xdg/kwinrc [Plugins]). See bluetooth.md.
 ct_push container/kwin/tv-controller-handback/metadata.json \
