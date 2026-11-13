@@ -54,9 +54,9 @@ systemctl enable tv-udev-forward.service
 systemctl restart tv-udev-forward.service
 # Retire the old hook (restarted logind + KWin on every connect, killing running apps).
 if [[ -f /etc/udev/rules.d/99-tv-bluetooth-input.rules ]]; then
-  backup_file /etc/udev/rules.d/99-tv-bluetooth-input.rules
   rm -f /etc/udev/rules.d/99-tv-bluetooth-input.rules
   udevadm control --reload-rules
 fi
+rm -f /usr/local/sbin/tv-bt-input-fixup
 
 log "Host side done. Next, as ${PRIMARY_USER} (log out/in first if just added to group lxd): ./01-container.sh"

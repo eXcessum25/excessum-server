@@ -131,8 +131,8 @@ its BPF filters (subsystem hash + tag bloom), checked with filtered `udevadm mon
   `sudo /usr/local/sbin/tv-udev-forward --replay-connected` (may duplicate a device the session
   already has).
 - The old hook (`99-tv-bluetooth-input.rules` + `tv-bt-input-fixup`, which restarted logind and
-  KWin) is removed from `/etc` by `00-host.sh`; its repo files stay until the forwarder has had
-  some real use, then delete them.
+  KWin) was deleted on 2026-11-13; `00-host.sh` removes any leftover copy from the host. It's in
+  git history (before commit "tv: delete the old BT input hook") if ever needed.
 
 In practice: turn a paired/trusted BT device on, it works within a couple of seconds. If it
 doesn't, check the journal above first.
