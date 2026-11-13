@@ -29,3 +29,16 @@ if [[ -n "$PID" ]]; then
 else
   echo "$(date -Is): no kwin_wayland pid found, skipping"
 fi
+
+# KDE Connect's daemon keeps a dead libei connection to the old KWin ("Disconnected from ei ...
+# no outputs") and never recovers, so the phone's remote keyboard/trackpad stays dead. Restart it
+# once the NEW KWin is up (it respawns on its own).
+NEW=""
+for _ in $(seq 30); do
+  NEW="$(/usr/sbin/lxc exec tv -- pgrep -f 'kwin_wayland --wayland-fd' | head -1 || true)"
+  [[ -n "$NEW" && "$NEW" != "${PID:-}" ]] && break
+  sleep 1
+done
+sleep 3
+/usr/sbin/lxc exec tv -- pkill -x kdeconnectd || true
+echo "$(date -Is): restarted kdeconnectd (new kwin pid ${NEW:-unknown})"
