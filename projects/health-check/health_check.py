@@ -6,6 +6,7 @@ Focus: things that work and can silently stop working.
   2. qBittorrent download disk space
   3. Sonarr / Radarr / Prowlarr losing indexers / download clients
   4. Containers down/unhealthy, and restic backups going stale
+  5. Helper jobs that fail quietly (qbit-force-seed, recyclarr)
 
 Prints a short report. Exit 0 = all fine, 1 = needs attention. Never modifies anything.
 """
@@ -57,8 +58,8 @@ def utc(ts):
     return datetime.fromisoformat(ts.strip().split(".")[0].rstrip("Z") + "+00:00")
 
 
-def recent_lines(container, hours=24):
-    rc, log = run(["hermes-docker-logs", container], timeout=90)
+def recent_lines(container, hours=24, tail=200):
+    rc, log = run(["hermes-docker-logs", container, str(tail)], timeout=90)
     cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
     for line in log.splitlines():
         try:
@@ -246,6 +247,31 @@ def check_qbit_activity():
         notes.append(f"qbit last download {days * 24:.0f}h ago" if days < 3 else f"qbit last download {days:.1f}d ago")
 
 
+# ------------------------------------------------------- background jobs
+def check_jobs():
+    """Helper containers that fail quietly: they keep running, only their logs say they are broken.
+
+    qbit-force-seed (every 15 min) silently failed every login for 6 weeks after a qBittorrent
+    update; recyclarr (daily 00:00) died on every run for 6+ weeks after the upstream templates
+    changed (both found 2026-11-13).
+    """
+    errs = [l for l in recent_lines("qbit-force-seed", hours=26) if "ERROR" in l]
+    if errs:
+        problems.append(f"qbit-force-seed: {len(errs)} error(s) in 26h, e.g. {errs[-1][:160]}")
+    else:
+        notes.append("qbit-force-seed OK")
+
+    lines = list(recent_lines("recyclarr", hours=26, tail=2000))
+    errs = [l for l in lines if "[ERR]" in l or "level=error" in l]
+    ok = any("Completed at" in l for l in lines)
+    if errs:
+        problems.append(f"recyclarr: {len(errs)} error line(s) in 26h, e.g. {errs[0][:160]}")
+    elif not ok:
+        problems.append("recyclarr: no completed sync in the last 26h")
+    else:
+        notes.append("recyclarr sync OK")
+
+
 # ------------------------------------------------------------- *arr health
 def api_key(name):
     with open(f"{CONFIG}/{name}/config.xml") as f:
@@ -316,7 +342,7 @@ def check_backup():
 
 
 def main():
-    for fn in (check_containers, check_mounts, check_gluetun, check_disks, check_qbit_logs, check_qbit_activity, check_arrs, check_backup):
+    for fn in (check_containers, check_mounts, check_gluetun, check_disks, check_qbit_logs, check_qbit_activity, check_jobs, check_arrs, check_backup):
         try:
             fn()
         except Exception as e:  # noqa
