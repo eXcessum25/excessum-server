@@ -38,8 +38,10 @@ def qb_login(session: requests.Session) -> None:
         data={"username": QBIT_USER, "password": QBIT_PASS},
         timeout=15,
     )
-    # qBittorrent returns 200 with "Ok." on success, 403 on failure
-    if r.status_code != 200 or "Ok" not in r.text:
+    # Success: older qBittorrent returns 200 "Ok.", 5.x returns 204 No Content; both set a session
+    # cookie ("SID", or "QBT_SID_<port>" since 5.2). Bad credentials give 200 "Fails." (no cookie);
+    # too many attempts give 403.
+    if r.status_code not in (200, 204) or not any("SID" in c.name for c in session.cookies):
         raise RuntimeError(f"qBittorrent login failed: {r.status_code} {r.text[:200]}")
 
 
