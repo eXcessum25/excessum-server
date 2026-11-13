@@ -31,5 +31,18 @@ fi
 log "Ensuring hermes is in adm + systemd-journal (read system/journal logs, no write anywhere)"
 usermod -aG adm,systemd-journal hermes
 
+# Full, unrestricted access to the tv LXD container (Alan's explicit call, 2026-11-12,
+# overriding the narrower hermes-tv wrapper this repo tried first -- see
+# ubuntu-bootstrap/tv/bluetooth.md). Group lxd is root-equivalent and NOT scoped to just `tv`:
+# if any other LXD container is ever created on this host, hermes gets the same full reach
+# into that one too. Only runs if LXD is already set up (ubuntu-bootstrap/tv/00-host.sh);
+# skips quietly on a box that doesn't have it yet.
+if getent group lxd >/dev/null; then
+  log "Adding hermes to group lxd (full access to tv and any other LXD container -- accepted risk)"
+  usermod -aG lxd hermes
+else
+  log "group lxd doesn't exist yet (run ubuntu-bootstrap/tv/00-host.sh first) -- skipping"
+fi
+
 log "hermes user ready: $(id hermes)"
 echo "Reach it with: sudo -iu hermes"

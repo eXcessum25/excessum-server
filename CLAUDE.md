@@ -117,8 +117,10 @@ Immich uploads are NOT covered by this job.
 
 ## Notes for Hermes (home server assistant)
 
-- Hermes runs as user `hermes` with restricted access: Docker via a filtered proxy, logs via `hermes-docker-logs <name>`,
-  the `tv` container via `sudo hermes-tv {status|logs|restart}` (never `lxc` directly or group `lxd`, which is root-equivalent).
+- Hermes runs as user `hermes` with restricted access: Docker via a filtered proxy, logs via `hermes-docker-logs <name>`.
+  Exception: hermes is in group `lxd` and has full, unrestricted `lxc` access (Alan's explicit call, 2026-11-12) --
+  root-equivalent, and not scoped to just `tv`. `hermes-tv {status|logs|restart}` (sudoers-based, narrower) still
+  exists from an earlier attempt but is now redundant.
 - Git needs `safe.directory` for this repo (ownership differs from the hermes user).
 - Prefer read-only investigation first; propose changes to compose/.env as diffs for Alan to approve.
 - Don't commit or run `./run.sh` without Alan's say-so.

@@ -51,14 +51,20 @@ vars -- that's the one that bit us when we trialled `tecnativa/docker-socket-pro
 which can only gate whole API sections, not individual routes), archive/export,
 `system prune -a`, networks, swarm.
 
-sudo access is limited to four things: `smartctl -a` on exact disk devices (no
-wildcard trailing args -- that would let `-s off` through), `ufw status`,
+sudo access is limited to three things: `smartctl -a` on exact disk devices (no
+wildcard trailing args -- that would let `-s off` through), `ufw status`, and
 `/usr/local/sbin/hermes-systemctl-status` (validates every argument so
-`-H user@host` can't make root open an SSH connection), and
-`/usr/local/sbin/hermes-tv` (enumerated subcommands only: `status`, `logs`,
-`restart` of the `tv` LXD container's session -- see `ubuntu-bootstrap/tv/plan.md`.
-Runs as root rather than adding hermes to group `lxd`, which is root-equivalent:
-it can mount arbitrary host paths into a new container).
+`-H user@host` can't make root open an SSH connection).
+
+**Exception to the narrow-access model: group `lxd`.** hermes is in group `lxd`,
+giving it full, unrestricted `lxc` access -- root-equivalent, and not scoped to
+just the `tv` container; if any other LXD container is ever created on this
+host, hermes gets the same full reach into that one too. This was Alan's
+explicit call (2026-11-12), made after `/usr/local/sbin/hermes-tv` (an
+enumerated-subcommand sudoers wrapper -- `status`/`logs`/`restart` of `tv`
+only) was built as the narrower default and he asked for full access instead.
+That wrapper is still installed but now redundant for `tv` specifically. See
+`ubuntu-bootstrap/tv/bluetooth.md` for why this came up at all.
 
 ## Known gaps (accepted, not bugs)
 
