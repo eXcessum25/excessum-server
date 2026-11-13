@@ -19,7 +19,7 @@ Item {
     readonly property string svc: "org.kde.plasma.bigscreen.inputhandler"
 
     function isHome(w) {
-        return !w || w.desktopWindow || w.resourceClass === "plasmashell" || w.resourceClass === "ksplashqml";
+        return !w || w.desktopWindow || w.resourceClass === "plasmashell" || w.resourceClass === "org.kde.plasmashell" || w.resourceClass === "ksplashqml";
     }
 
     function evaluate(w) {

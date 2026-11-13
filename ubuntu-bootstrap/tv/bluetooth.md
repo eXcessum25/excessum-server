@@ -157,6 +157,22 @@ Without it: **quit** the app (Steam: Power > Exit Steam; or Home > Tasks > hold 
 Turning `AutoSuppressInput` off (`~/.config/plasma-bigscreen-inputhandlerrc`, `[General]`) would
 double every press inside Steam/games, so it stays on.
 
+### Jellyfin (jellyfin-desktop 2.0) with the controller
+
+Working setup (2026-11-13): Jellyfin's **web UI** drives the controller itself (browser Gamepad API,
+its `gamepadtokey.js`), with **Settings > Display > Layout = TV** and **Settings > Controls > Enable
+gamepad** on. Gotchas found on the way:
+- The app's native controller path is useless here: its JS bridge (`window.NativeShell`) never
+  reaches the page (log: `ApiClient appName: Jellyfin Web`, `Web Client has not connected, handling
+  input in host instead`), so native actions are dropped. Likely the Qt mismatch on Arch
+  (qt6-base 6.12 vs qt6-webengine 6.11) or the newer server web client. `sdlEnabled` was set to
+  `false` in the profile's `jellyfin-desktop.conf` (backup `.bak-sdl`); it made no difference.
+  The "No match for: ..." debug lines are logged on every lookup, even successful ones.
+- **Restart Jellyfin after switching to TV layout.** jellyfin-web only attaches its
+  scroll-on-focus handler at page load when TV layout is already active (`scrollManager.js`), so
+  switching live leaves rows that don't scroll. The TV layout's header bar looks broken (legacy
+  layout); cosmetic.
+
 Memory: Steam (~2.7 GB) + a game + the YouTube app OOM-killed Steam at the old 4 GiB container
 limit (2026-11-13); now 6 GiB (`CT_MEMORY` in `lib.sh`).
 
