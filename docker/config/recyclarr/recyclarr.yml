@@ -4,9 +4,9 @@ sonarr:
     api_key: !env_var SONARR_API_KEY
 
     include:
-      - template: sonarr-quality-definition-series
-      - template: sonarr-v4-quality-profile-web-1080p
-      - template: sonarr-v4-custom-formats-web-1080p
+      - config: sonarr-quality-definition-series.yml
+      - config: sonarr-v4-quality-profile-web-1080p.yml
+      - config: sonarr-v4-custom-formats-web-1080p.yml
 
     custom_formats:
       - trash_ids:
@@ -38,9 +38,9 @@ radarr:
     api_key: !env_var RADARR_API_KEY
 
     include:
-      - template: radarr-quality-definition-movie
-      - template: radarr-quality-profile-hd-bluray-web
-      - template: radarr-custom-formats-hd-bluray-web
+      - config: radarr-quality-definition-movie.yml
+      - config: radarr-quality-profile-hd-bluray-web.yml
+      - config: radarr-custom-formats-hd-bluray-web.yml
 
     custom_formats:
       - trash_ids:

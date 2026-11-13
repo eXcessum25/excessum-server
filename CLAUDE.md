@@ -93,7 +93,7 @@ Plex, Overseerr, Tautulli and Emby have been removed (replaced by Jellyfin/Jelly
 /srv/storage/downloads dedicated disk (qBittorrent)
 /srv/storage/cctv      dedicated disk (Frigate)
 ```
-App configs live in `docker/config/<service>` (git-ignored except recyclarr.yml).
+App configs live in `docker/config/<service>` (git-ignored except `recyclarr.yml` and `recyclarr/includes/`).
 
 ## Configuration
 
