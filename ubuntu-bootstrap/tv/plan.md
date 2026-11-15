@@ -49,7 +49,10 @@ container loses DNS/DHCP. Re-run `00-host.sh` afterwards.
   `/run` tmpfs. The container's udevd units are masked.
 - **HDMI hotplug.** For the same reason KWin never hears "monitor connected". `tv-hotplug-watch` polls
   `/sys/class/drm/*/status` every 3 s. When the number of connected outputs goes up, it restarts
-  `tv-session`. This covers the "TV was off when the server booted" case.
+  `tv-session`. This covers the "TV was off when the server booted" case, and the TV being switched
+  off and on again. Stopping `tv-session` also stops `user@1000.service` (`ExecStopPost`). Without
+  that, KWin (a user service) outlives the restart but loses DRM master with the old logind session,
+  logs `Atomic commit failed: EACCESS` and leaves the screen black (seen 2026-11-14 and 11-15).
 - **Bluetooth input hotplug.** Same root cause: LXD creates the node, but nothing in the container
   hears about it. `tv-udev-forward` (host service) re-sends the host's udev event for each BT input
   add/remove inside the container, and logind/KWin/SDL take it live. Details in `bluetooth.md`.

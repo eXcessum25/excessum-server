@@ -15,6 +15,11 @@ Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
 ExecStart=/usr/bin/plasma-bigscreen-wayland
 Restart=always
 RestartSec=5
+# KWin, plasmashell etc. run as user services under user@1000, not in this unit, so they survive
+# a restart of it. The old logind session then ends, KWin loses DRM master ("Atomic commit
+# failed: EACCESS") and the screen stays black. Stop the whole user manager so the next start
+# brings up a fresh KWin in the new session. '+' = run as root, not as tv.
+ExecStopPost=+/usr/bin/systemctl stop user@1000.service
 StandardOutput=journal
 StandardError=journal
 
