@@ -13,8 +13,7 @@ The scripts and notes in this folder are kept for history only. Do not run them.
 - Membership of the `lxd` group for alan and hermes
 - `/home/alan/tv-home` (11 GB, the container's /home/tv incl. Steam)
 
-## Not removed
-- `/home/alan/tv-home` (11 GB: the container home) is deleted by the same script (Alan confirmed). Everything worth keeping was copied to the laptop.
+## Not removed (kept on purpose)
 - `/srv/storage/media/roms` (still the ROM source of truth; copied to the laptop at `/home/tv/ROMs`).
 
 ## Why it was replaced
