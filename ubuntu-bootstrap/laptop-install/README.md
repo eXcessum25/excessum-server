@@ -1,0 +1,61 @@
+# TV / gaming laptop (Dell Latitude 5300, Arch Linux)
+
+Plasma Bigscreen runs NATIVELY here, replacing the `tv` LXD container on the server (`../tv/`).
+The server goes back to Docker only, so Home Assistant and Frigate can return to it.
+Everything below is what was actually done, in order. Scripts are idempotent and run ON THE LAPTOP as root.
+
+## Hardware (surveyed 2026-11-21)
+- Intel Core i7-8665U (4 cores / 8 threads), 31 GB RAM, UHD Graphics 620 (i915, `/dev/dri/renderD128`), 931 GB NVMe (btrfs).
+- Wired `eno2` 192.168.1.252 (default route), Wi-Fi `wlo1` (disabled, see below). HDMI-A-1 is the TV, eDP-1 is the laptop panel.
+- Bluetooth adapter exists but is NOT used: the controller uses its own USB dongle (so none of the container's Bluetooth-hotplug problems apply).
+
+## Decisions
+- User `tv`: autologin via SDDM straight into Plasma Bigscreen, no password, no sudo. Administration is by root over SSH from the server.
+- No kiosk lockdown / polkit rules (the container needed those as a hard boundary; here it is Alan's own box).
+- Lid closed, idle or power-key never suspend: lid ignored, sleep targets masked, PowerDevil set to do nothing.
+- Wi-Fi off (the wired link is the only one; avoids duplicate addresses).
+- Bluetooth skipped.
+
+## Steps done
+| # | What | Where |
+|---|---|---|
+| 0 | Arch minimal install, NetworkManager, sshd, root password (by Alan) | manual |
+| 1 | SSH key for Hermes: `ssh-keygen -t ed25519` on the server (`~hermes/.ssh/id_ed25519_tvbox`), public key added to `/root/.ssh/authorized_keys` (by Alan) | manual |
+| 2 | Firewall: SSH (22) only from `192.168.1.0/24` and the router's IPv6 /64 + link-local; everything else open (Steam, KDE Connect, Remote Play). `files/nftables.conf` -> `/etc/nftables.conf`, `systemctl enable nftables` | done by Hermes |
+| 3 | Wi-Fi off: `nmcli con modify <ssid> connection.autoconnect no; nmcli radio wifi off` | done by Hermes |
+| 4 | `multilib` enabled in `/etc/pacman.conf` (needed for Steam; backup at `/etc/pacman.conf.bak-hermes`) | done by Hermes |
+| 5 | `00-base.sh`: system update, Plasma Bigscreen + SDDM + PipeWire + Intel graphics, `tv` user, autologin, lid/idle, KDE defaults | script |
+| 6 | `systemctl start sddm`: autologin works, `plasma-bigscreen-wayland` running as `tv` (kwin_wayland, plasmashell, plasma-bigscreen-inputhandler) | done by Hermes |
+
+| 7 | HDMI live: laptop port is HDMI 1.4 (4K max 30 Hz), so set 1080p@60, scale 1, HDMI primary, laptop panel (eDP-1) disabled with `kscreen-doctor`; audio profile `output:hdmi-stereo` via `pactl set-card-profile alsa_card.pci-0000_00_1f.3 output:hdmi-stereo` (stored in the tv user's kscreen/WirePlumber state) | done by Hermes |
+| 8 | `01-apps.sh`: Steam (+lib32), RetroArch + cores + joypad profiles, ES-DE + freeimage, Jellyfin Desktop, VacuumTube (AUR, built by a throwaway user), launcher overrides, RetroArch combos (menu L2+R2, quit L3+R3) | script |
+| 9 | ROMs: `rsync -a --chown=tv:tv /srv/storage/media/roms/ root@192.168.1.252:/home/tv/ROMs/` run from the server (read-only source), 37 GB, 4717 files | done by Hermes |
+| 10 | Settings carried over from the container by tar pipe: Stardew saves (`.config/StardewValley`), RetroArch saves/states, VacuumTube config, ES-DE gamelists/settings/downloaded_media | done by Hermes |
+| 11 | `files/emulators/ra-playlists.py` + `esde-layout.py` run as `tv` (RetroArch playlists NES 3537 / SNES 747 / N64 301; ES-DE symlink tree under `~/ES-DE/ROMs`, SNES files linked as `.smc` because they have no extension) | done by Hermes |
+| 12 | Wake-on-LAN from **suspend**: `ethtool` installed; NM profile `Wired connection 1` has `802-3-ethernet.wake-on-lan magic` (persistent). Tested: suspend, magic packet from the server to MAC 2c:ea:7f:13:2b:61, woke in ~11 s (`eno2: PHY Wakeup cause - Magic Packet`), session and gamepad intact | done, tested |
+| 13 | Wake-on-LAN from **full shutdown**: needs BIOS Power Management > *Wake on LAN/WLAN* = **LAN Only** (not the PXE variant) AND Energy-Efficient Ethernet off (`files/eee-off.service` runs `ethtool --set-eee eno2 eee off` at boot; it is on Dell's WoL requirements list). Failed twice before both were set (and on battery); worked with both + charger in: cold boot ~31 s after the packet | done, tested (Alan set the BIOS) |
+| 14 | Controller dongle (Xbox 360-style receiver, USB 2345:e062, kernel `xpad`, no extra driver). The controller must be in **dongle/2.4 GHz mode** (it was in its Bluetooth/other switch position at first, so the dongle kept dropping off). The dongle disappears from the USB bus while the controller is off and re-attaches when it is on. Works hot-plug with no workarounds | done, tested |
+| 15 | Controller turns the TV box on from **suspend**: `files/90-usb-wake-pad.rules` -> `/etc/udev/rules.d/` enables `power/wakeup` on the root hubs of the PCH xHCI (0000:00:14.0) only. Do NOT enable it on the Thunderbolt xHCI (0000:39:00.0): suspend then aborts with -EBUSY (`failed to suspend async: error -16`) and the laptop wakes after 3 s. Tested: suspend, controller on, woke in ~22 s as the dongle re-attached (no BIOS *USB Wake Support* change needed) | done, tested |
+| 16 | Lid can be closed: logind ignores the lid (battery/AC/docked), panel already disabled. Keep the charger in (it was running on battery at 74 %) and the vents clear | done |
+| 17 | HDMI picture occasionally does not return after a reboot while the TV was off/on another input; `kscreen-doctor output.HDMI-A-1.mode.1280x720@60` then `.1920x1080@60` renegotiates it | workaround |
+
+## Findings after first start (2026-11-21)
+- HDMI-A-1 reports `connected` but has NO EDID (0 bytes, no modes) and PipeWire marks every HDMI audio profile `available: no`: no live TV is on that port (TV off / wrong input / cable). KWin shows a fallback 1920x1080 output next to the laptop panel.
+- The laptop panel (eDP-1) is therefore still the primary screen. Do NOT disable it until HDMI shows a real mode list, or both screens go dark.
+- Only "Built-in Audio Analog Stereo" exists as a sink until HDMI is live; once it is, select profile `Digital Stereo (HDMI) Output`.
+
+## Still open
+- SSH is still password-capable (root password). Tightening to key-only needs Alan's own key added first.
+- 4K@60 needs a USB-C (DP alt mode) to HDMI 2.0 adapter; the built-in HDMI 1.4 port stops at 4K@30.
+- Jellyfin Desktop: first launch needs the server address (http://192.168.1.211:8096); the container's profile was not copied (it pointed at the `127.0.0.1` forwarder).
+- Steam: sign in and install Stardew Valley (saves are already in place); check Proton/Remote Play.
+- Retire the `tv` LXD container + host firewall/udev bits once everything is verified here.
+
+## Remote control summary
+- Wake from suspend: magic packet to 2c:ea:7f:13:2b:61 (from the server on the LAN) or turn the controller on.
+- Power on from off: magic packet (BIOS WoL + EEE off, see step 13).
+- Suspend test pattern: `rtcwake -m mem -s <n>` as a safety timer; with physical access a plain `systemctl suspend` is enough.
+
+## Re-running / recovery
+- Reapply the firewall: `nft -f /etc/nftables.conf`. Revert Wi-Fi: `nmcli radio wifi on`.
+- If SSH locks out: physical console as root.

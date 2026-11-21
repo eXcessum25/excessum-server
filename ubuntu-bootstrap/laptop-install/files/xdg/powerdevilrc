@@ -1,0 +1,8 @@
+# TV box: never suspend, dim or blank (the TV does its own standby).
+[AC][SuspendAndShutdown][$i]
+AutoSuspendAction=0
+LidAction=0
+SleepMode=0
+[AC][Display][$i]
+TurnOffDisplayWhenIdle=false
+DimDisplayWhenIdle=false

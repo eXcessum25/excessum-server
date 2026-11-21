@@ -1,0 +1,11 @@
+[Unit]
+Description=Disable Energy-Efficient Ethernet on eno2 (Dell lists it as a Wake-on-LAN requirement)
+After=sys-subsystem-net-devices-eno2.device
+Wants=sys-subsystem-net-devices-eno2.device
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/ethtool --set-eee eno2 eee off
+
+[Install]
+WantedBy=multi-user.target
