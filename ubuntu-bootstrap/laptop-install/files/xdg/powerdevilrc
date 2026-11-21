@@ -1,8 +1,20 @@
-# TV box: never suspend, dim or blank (the TV does its own standby).
+# TV box: dim after 25 min idle, suspend after 30. Playing video/games block idle (tested Jellyfin, VacuumTube, games); paused video does not. Wake: controller, WoL, power button.
 [AC][SuspendAndShutdown][$i]
-AutoSuspendAction=0
+AutoSuspendAction=1
+AutoSuspendIdleTimeoutSec=1800
+PowerButtonAction=1
 LidAction=0
-SleepMode=0
+SleepMode=1
 [AC][Display][$i]
+DimDisplayWhenIdle=true
+DimDisplayIdleTimeoutSec=1500
 TurnOffDisplayWhenIdle=false
-DimDisplayWhenIdle=false
+[Battery][SuspendAndShutdown][$i]
+AutoSuspendAction=1
+AutoSuspendIdleTimeoutSec=1800
+PowerButtonAction=1
+LidAction=0
+[Battery][Display][$i]
+DimDisplayWhenIdle=true
+DimDisplayIdleTimeoutSec=1500
+TurnOffDisplayWhenIdle=false

@@ -28,9 +28,11 @@ install -d /etc/sddm.conf.d
 sed "s/@SESSION@/${SESSION}/" "$F/sddm-autologin.conf" > /etc/sddm.conf.d/10-autologin.conf
 systemctl enable sddm
 
-log "Lid / idle never suspend"
+log "Lid ignored; idle sleep configured via powerdevilrc"
 install -D -m 644 "$F/logind-tv.conf" /etc/systemd/logind.conf.d/50-tv.conf
-systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target >/dev/null 2>&1
+# Suspend stays allowed (idle sleep, wake by controller or WoL); hibernate is not wanted.
+systemctl unmask sleep.target suspend.target >/dev/null 2>&1
+systemctl mask hibernate.target hybrid-sleep.target suspend-then-hibernate.target >/dev/null 2>&1
 
 log "KDE defaults (no lock screen, no blanking, on-screen keyboard)"
 for f in powerdevilrc kscreenlockerrc kwinrc; do install -D -m 644 "$F/xdg/$f" "/etc/xdg/$f"; done
