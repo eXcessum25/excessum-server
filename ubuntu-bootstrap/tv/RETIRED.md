@@ -11,9 +11,10 @@ The scripts and notes in this folder are kept for history only. Do not run them.
 - `/etc/systemd/logind.conf.d/50-tv-keys.conf` (host ignored power/sleep keys from the remote)
 - `tv-udev-forward.service` + `/usr/local/sbin/tv-udev-forward` (Bluetooth hotplug replay into the container)
 - Membership of the `lxd` group for alan and hermes
+- `/home/alan/tv-home` (11 GB, the container's /home/tv incl. Steam)
 
-## Not removed (Alan's decision)
-- `/home/alan/tv-home` (11 GB: the container's /home/tv, Steam library, old ES-DE data). Everything worth keeping was copied to the laptop.
+## Not removed
+- `/home/alan/tv-home` (11 GB: the container home) is deleted by the same script (Alan confirmed). Everything worth keeping was copied to the laptop.
 - `/srv/storage/media/roms` (still the ROM source of truth; copied to the laptop at `/home/tv/ROMs`).
 
 ## Why it was replaced
