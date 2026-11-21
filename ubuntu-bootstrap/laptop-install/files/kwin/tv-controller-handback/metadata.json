@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Id": "tv-controller-handback",
+        "Name": "TV controller hand-back",
+        "Description": "Lets the controller navigate the Bigscreen home screen while a game/app that holds it open (Steam, Jellyfin) is in the background; the app gets it back when it is active again.",
+        "License": "GPL",
+        "EnabledByDefault": true
+    },
+    "X-Plasma-API": "declarativescript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}

@@ -45,4 +45,9 @@ set_cfg video_fullscreen true
 set_cfg menu_driver ozone
 set_cfg input_menu_toggle_gamepad_combo 10
 set_cfg input_quit_gamepad_combo 2'
+log "KWin script tv-controller-handback: hands the controller back to Bigscreen's input handler (see tv/bluetooth.md, AutoSuppressInput)"
+install -d /usr/share/kwin/scripts/tv-controller-handback/contents/ui
+install -m 644 "$F/kwin/tv-controller-handback/metadata.json" /usr/share/kwin/scripts/tv-controller-handback/
+install -m 644 "$F/kwin/tv-controller-handback/contents/ui/main.qml" /usr/share/kwin/scripts/tv-controller-handback/contents/ui/
+kwriteconfig6 --file /etc/xdg/kwinrc --group Plugins --key tv-controller-handbackEnabled true
 log "Done."
