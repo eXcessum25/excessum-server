@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Controller L3 = TV volume down, R3 = TV volume up (the D10's back paddles send L3/R3 too).
+
+Reads the gamepad's evdev node passively (no grab), so games, Steam and Bigscreen still get every
+button. Sends KEYCODE_VOLUME_DOWN/UP to the TV over adb (see tv-control). L3+R3 pressed together
+(RetroArch quit combo) is ignored. Holding a button repeats. Run as root by tv-volume.service.
+"""
+import errno, os, re, select, socket, struct, subprocess, sys, time
+
+TV_IP = "192.168.1.79"; TV_ADB = TV_IP + ":5555"
+BTN_THUMBL, BTN_THUMBR = 317, 318
+KEYS = {BTN_THUMBL: ("KEYCODE_VOLUME_DOWN", "down"), BTN_THUMBR: ("KEYCODE_VOLUME_UP", "up")}
+PAD_NAME = "Generic X-Box pad"
+FIRST_REPEAT, REPEAT = 0.45, 0.22   # seconds
+COMBO_WINDOW = 0.12                  # L3 and R3 within this = quit combo, ignore
+
+
+def log(m): print("tv-volume: " + m, flush=True)
+
+
+def find_pad():
+    txt = open("/proc/bus/input/devices").read()
+    for blk in txt.split("\n\n"):
+        if 'Name="%s"' % PAD_NAME in blk:
+            m = re.search(r"Handlers=.*?\b(event\d+)", blk)
+            if m: return "/dev/input/" + m.group(1)
+    return None
+
+
+def tv_up():
+    s = socket.socket(); s.settimeout(0.5)
+    try: s.connect((TV_IP, 5555)); return True
+    except OSError: return False
+    finally: s.close()
+
+
+def adb(*args, t=6):
+    try:
+        r = subprocess.run(["adb", "-s", TV_ADB] + list(args), capture_output=True, text=True, timeout=t)
+        return r.returncode, (r.stdout + r.stderr)
+    except subprocess.TimeoutExpired:
+        return 124, "TIMEOUT"
+
+
+def reconnect():
+    # Same lock tv-control uses, so we never kill adb under a wake/sleep run.
+    import fcntl
+    lock = open("/run/tv-control.lock", "w")
+    try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError: return False
+    subprocess.run(["pkill", "-9", "adb"], capture_output=True)
+    subprocess.run(["adb", "start-server"], capture_output=True, timeout=10)
+    for _ in range(5):
+        subprocess.run(["adb", "connect", TV_ADB], capture_output=True, timeout=8)
+        out = subprocess.run(["adb", "devices"], capture_output=True, text=True, timeout=8).stdout
+        if any(l.startswith(TV_ADB) and l.split()[-1] == "device" for l in out.splitlines()): return True
+        time.sleep(0.7)
+    return False
+
+
+def press(keycode):
+    if not tv_up(): return
+    rc, out = adb("shell", "input keyevent " + keycode)
+    if rc != 0 or "error" in out.lower() or "offline" in out.lower() or "not found" in out.lower():
+        log("adb problem (%s), reconnecting" % out.strip()[:60])
+        if reconnect(): adb("shell", "input keyevent " + keycode)
+
+
+def main():
+    fd = None; held = {}; last_down = {}
+    while True:
+        if fd is None:
+            path = find_pad()
+            if not path: time.sleep(2); continue
+            try: fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK); log("watching " + path)
+            except OSError: time.sleep(2); continue
+        now = time.time()
+        timeout = 1.0
+        for code, nxt in held.items(): timeout = min(timeout, max(0.0, nxt - now))
+        try:
+            r, _, _ = select.select([fd], [], [], timeout)
+            if r:
+                data = os.read(fd, 24 * 32)
+                for i in range(0, len(data) - 23, 24):
+                    typ, code, val = struct.unpack_from("HHi", data, i + 16)
+                    if typ != 1 or code not in KEYS: continue
+                    if val == 1:
+                        last_down[code] = time.time()
+                        other = BTN_THUMBR if code == BTN_THUMBL else BTN_THUMBL
+                        if other in held or time.time() - last_down.get(other, 0) < COMBO_WINDOW:
+                            held.clear(); held[-1] = 1e18      # combo: swallow (-1 = marker, never fires)
+                            continue
+                        held[code] = time.time() + FIRST_REPEAT
+                        press(KEYS[code][0]); log("L3" if code == BTN_THUMBL else "R3")
+                    elif val == 0:
+                        held.pop(code, None)
+                        if not [k for k in held if k != -1]: held.clear()
+        except OSError as e:
+            if e.errno in (errno.ENODEV, errno.EBADF, errno.EIO):
+                try: os.close(fd)
+                except OSError: pass
+                fd = None; held.clear(); log("controller gone, waiting"); continue
+            if e.errno != errno.EAGAIN: raise
+        now = time.time()
+        for code in [c for c, t in held.items() if c != -1 and t <= now]:
+            held[code] = now + REPEAT
+            press(KEYS[code][0])
+
+
+if __name__ == "__main__":
+    try: main()
+    except KeyboardInterrupt: pass

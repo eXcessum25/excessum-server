@@ -1,0 +1,11 @@
+[Unit]
+Description=Controller L3/R3 -> TV volume down/up (adb)
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/bin/tv-volume
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

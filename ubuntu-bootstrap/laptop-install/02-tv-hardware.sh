@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Wake-on-LAN, controller wake, and TV control (wake/sleep/input/volume) for the TV/gaming laptop.
+# Runs ON THE LAPTOP as root, after 00-base.sh and 01-apps.sh. Idempotent. See README steps 12-25.
+#
+# Manual parts this script cannot do:
+#   * BIOS (F2): Power Management > Wake on LAN/WLAN = "LAN Only" (not the PXE variant).
+#   * TV: Power & Energy > Standby Mode > Network standby ON; developer options + USB debugging ON;
+#         accept the "Allow USB debugging?" prompt once (Always allow) after the first `adb connect`.
+#   * Edit TV_* values at the top of files/tv-control and files/tv-volume if the TV's IP/MAC change.
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+F="$HERE/files"
+log() { echo "[laptop-install] $*"; }
+
+log "Packages: ethtool (WoL/EEE), android-tools (adb)"
+pacman -S --noconfirm --needed ethtool android-tools >/dev/null
+
+log "Wake-on-LAN (magic packet) on the wired connection, EEE off at boot"
+CON="$(nmcli -t -f NAME,TYPE con show --active | awk -F: '$2=="802-3-ethernet"{print $1; exit}')"
+[[ -n "$CON" ]] && nmcli con modify "$CON" 802-3-ethernet.wake-on-lan magic
+install -m 644 "$F/eee-off.service" /etc/systemd/system/eee-off.service
+
+log "Controller dongle may wake the laptop from suspend (PCH xHCI only, NOT the Thunderbolt one)"
+install -m 644 "$F/90-usb-wake-pad.rules" /etc/udev/rules.d/90-usb-wake-pad.rules
+udevadm control --reload; udevadm trigger --subsystem-match=usb --action=add
+
+log "TV control: wake/sleep with the laptop, volume from L3/R3"
+install -m 755 "$F/tv-control" /usr/local/bin/tv-control
+install -D -m 755 "$F/tv-control-sleep-hook" /usr/lib/systemd/system-sleep/tv-control
+install -m 644 "$F/tv-wake.service" /etc/systemd/system/tv-wake.service
+install -m 755 "$F/tv-volume" /usr/local/bin/tv-volume
+install -m 644 "$F/tv-volume.service" /etc/systemd/system/tv-volume.service
+systemctl daemon-reload
+systemctl enable --now eee-off.service tv-wake.service tv-volume.service >/dev/null 2>&1 || true
+
+log "Done. Check: ethtool eno2 | grep Wake-on ; ethtool --show-eee eno2 | head -2 ; tv-control input ; journalctl -t tv-control -u tv-volume"
