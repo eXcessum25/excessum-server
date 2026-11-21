@@ -18,6 +18,7 @@ COMPOSE=(
   -f docker-compose.admin.yml
   -f docker-compose.immich.yml
   -f docker-compose.caddy.yml
+  -f docker-compose.ha.yml
 )
 
 # Refresh any image whose tag can move (e.g. :latest) before (re)creating containers.

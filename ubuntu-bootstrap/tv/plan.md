@@ -1,5 +1,9 @@
 # Plasma Bigscreen TV session: plan and decisions
 
+> **Retired 2026-11-21.** The TV is now driven by a separate box (a laptop). The container and all host-side
+> pieces (LXD, ufw/nftables rules, `tv-udev-forward`, logind drop-in, `/home/alan/tv-home`) were removed.
+> Kept for reference; the scripts would rebuild it from scratch.
+
 The server's HDMI output runs **KDE Plasma Bigscreen**, logged in automatically as a locked-down user `tv`.
 Everything KDE-related lives in an **unprivileged LXD system container running Arch Linux**, so Ubuntu
 gets no Plasma, Qt or mesa packages and no extra repo.

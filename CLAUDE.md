@@ -7,9 +7,9 @@ Last audited against the running host: 2026-11-08.
 
 Docker Compose infrastructure for a single Ubuntu home server (`excessum`, LAN IP in `docker/.env`).
 Main use: Jellyfin media + *arr automation. Also Immich (photos).
-Home Assistant, Zigbee2MQTT, Mosquitto and Frigate are switched OFF (2026-11-10): their compose files are kept
-but not listed in `run.sh`/`stop.sh`. To re-enable, add `-f docker-compose.ha.yml` / `-f docker-compose.frigate.yml` back
-to both scripts (Frigate needs Mosquitto from the ha file).
+Home Assistant, Zigbee2MQTT and Mosquitto are back ON (2026-11-21, fresh HA config; the old one is in
+`docker/config/homeassistant.old-2026-11-21`). Frigate is still OFF: its compose file is kept but not listed in
+`run.sh`/`stop.sh`. To re-enable, add `-f docker-compose.frigate.yml` to both scripts.
 
 Privacy-sensitive download services route through NordVPN via Gluetun. LAN-facing services use
 host networking so they stay reachable when the VPN is down.
@@ -47,16 +47,9 @@ lingering, so it's up right after a reboot with nobody logged in) -- a persisten
 a Herdr phone or desktop app reaches over plain SSH. See `ubuntu-bootstrap/herdr/README.md` for what it does
 NOT cover (pairing a specific app, Tailscale -- deferred for now, LAN-only).
 
-**TV session (Plasma Bigscreen)**: runs in an unprivileged **LXD container `tv` (Arch Linux)**, not on the host.
-Read `ubuntu-bootstrap/tv/plan.md` first. Setup is `ubuntu-bootstrap/tv/00-host.sh` (root: LXD snap, ufw rules for `lxdbr0`,
-nftables table `inet tv_container`, host logind power-key drop-in), then `01-container.sh` (as alan). tv's home is the host dir
-`/home/alan/tv-home` (idmapped mount). Re-running `01-ufw.sh` wipes the `lxdbr0` rules, so re-run `tv/00-host.sh` after it.
-Container commands: `lxc exec tv -- ...`; update with `lxc exec tv -- pacman -Syu`. `tv/host-install-fallback/` is the unused
-KDE neon host-install alternative. Bluetooth input devices (mouse/gamepad) and HDMI audio each hit real container-specific
-bugs to get working -- read `tv/bluetooth.md` and `tv/audio.md` before touching either again. BT input hotplug is the
-host service `tv-udev-forward` (replays the host's udev events inside the container); the KWin script
-`tv-controller-handback` lets the controller drive the home screen while Steam/Jellyfin hold it. Container memory limit is
-6 GiB (`CT_MEMORY` in `tv/lib.sh`).
+**TV session: retired (2026-11-21).** The Plasma Bigscreen LXD container `tv` was replaced by a separate TV box (a laptop).
+The container, LXD snap, its ufw/nftables rules, `tv-udev-forward`, the power-key drop-in and `/home/alan/tv-home` were
+removed from the host. `ubuntu-bootstrap/tv/` is kept for reference only; don't run it unless Alan wants the container back.
 
 ## Compose files
 
@@ -65,7 +58,7 @@ host service `tv-udev-forward` (replays the host's udev events inside the contai
 | `docker-compose.vpn.yml` | `vpn` bridge network + Gluetun (NordVPN, currently OpenVPN) |
 | `docker-compose.downloads.yml` | qBittorrent, Sonarr, Radarr, Prowlarr, Recyclarr, Unpackerr (all via Gluetun); qbit-force-seed (host net) |
 | `docker-compose.mediaserver.yml` | Jellyfin, Jellyseerr (host net); Tuliprox (via Gluetun) |
-| `docker-compose.ha.yml` | OFF: Home Assistant (host), Zigbee2MQTT, Mosquitto |
+| `docker-compose.ha.yml` | Home Assistant (host), Zigbee2MQTT, Mosquitto |
 | `docker-compose.admin.yml` | Filebrowser (active). Portainer, Netdata, Dozzle, ntfy, Healthchecks, hc-heartbeat are commented out |
 | `docker-compose.immich.yml` | Immich server, machine-learning, Redis (valkey), Postgres |
 | `docker-compose.frigate.yml` | OFF: Frigate NVR (host net) |
@@ -128,9 +121,6 @@ Immich uploads are NOT covered by this job.
 ## Notes for Hermes (home server assistant)
 
 - Hermes runs as user `hermes` with restricted access: Docker via a filtered proxy, logs via `hermes-docker-logs <name>`.
-  Exception: hermes is in group `lxd` and has full, unrestricted `lxc` access (Alan's explicit call, 2026-11-12) --
-  root-equivalent, and not scoped to just `tv`. `hermes-tv {status|logs|restart}` (sudoers-based, narrower) still
-  exists from an earlier attempt but is now redundant.
 - Git needs `safe.directory` for this repo (ownership differs from the hermes user).
 - Prefer read-only investigation first; propose changes to compose/.env as diffs for Alan to approve.
 - Don't commit or run `./run.sh` without Alan's say-so.

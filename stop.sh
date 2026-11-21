@@ -15,4 +15,5 @@ docker compose \
   -f docker-compose.admin.yml \
   -f docker-compose.immich.yml \
   -f docker-compose.caddy.yml \
+  -f docker-compose.ha.yml \
   down
