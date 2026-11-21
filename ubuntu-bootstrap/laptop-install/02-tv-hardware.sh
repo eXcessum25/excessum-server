@@ -33,4 +33,12 @@ install -m 644 "$F/tv-volume.service" /etc/systemd/system/tv-volume.service
 systemctl daemon-reload
 systemctl enable --now eee-off.service tv-wake.service tv-volume.service >/dev/null 2>&1 || true
 
+log "SSH key-only (only if root already has an authorized key, so a fresh box is never locked out)"
+if [[ -s /root/.ssh/authorized_keys ]]; then
+  install -m 644 "$F/sshd-key-only.conf" /etc/ssh/sshd_config.d/10-key-only.conf
+  sshd -t && systemctl reload sshd
+else
+  log "  skipped: no /root/.ssh/authorized_keys yet; add your public key, then re-run this script"
+fi
+
 log "Done. Check: ethtool eno2 | grep Wake-on ; ethtool --show-eee eno2 | head -2 ; tv-control input ; journalctl -t tv-control -u tv-volume"
