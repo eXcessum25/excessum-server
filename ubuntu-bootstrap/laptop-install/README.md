@@ -42,6 +42,7 @@ Everything below is what was actually done, in order. Scripts are idempotent and
 | 19 | Jellyfin Desktop controller: the web UI reads the pad itself, so the web client needs `layout=tv` and `<userid>-enableGamepad=true` in localStorage (profile settings were not copied from the container). Set without the UI by `files/jf-set-gamepad.py --apply` (run as root on the laptop): restarts the app with `QTWEBENGINE_REMOTE_DEBUGGING=127.0.0.1:9222`, writes localStorage over the DevTools websocket, restarts normally. Verified persisted across a restart. Without `--apply` it only prints the current values. See `tv/bluetooth.md` | done by Hermes, controller in-app untested |
 | 20 | Audio level: the HDMI sink was at 40 % (-24 dB) on top of the TV's volume, so the TV had to be at 100 %. Set to 100 % (`wpctl set-volume @DEFAULT_AUDIO_SINK@ 1.0` as `tv`, with `XDG_RUNTIME_DIR=/run/user/1000`); WirePlumber remembers it per route. Keep the sink at 100 % and use the TV's volume | done |
 | 21 | Idle sleep: dim after **25 min**, suspend after **30 min** (`files/xdg/powerdevilrc` -> `/etc/xdg/powerdevilrc` (installed by `00-base.sh`), AC and battery profiles; power button = sleep). Needed `sleep.target`/`suspend.target` **unmasked** (`00-base.sh` used to mask them, so `CanSuspend` was "no" and PowerDevil silently never suspended; my earlier `rtcwake` tests bypassed systemd and hid this). Hibernate stays masked. Tested with 60 s timers: playing Jellyfin video, VacuumTube and games block idle; a paused video sleeps after the timeout; sleep entered at 15:01:53, controller woke it 35 s later. Bigscreen has no idle-sleep UI or pre-sleep warning of its own; the dim at 25 min is the heads-up. Manual sleep: Home overlay > power screen | done, tested |
+| 22 | The old `tv` LXD container was stopped and deleted (2026-11-21). Host-side support (LXD snap, lxdbr0, ufw/nft rules, logind override, udev forwarder) is listed in `../tv/RETIRED.md` and removed by a root script | container done; host cleanup needs root |
 
 ## Findings after first start (2026-11-21)
 - HDMI-A-1 reports `connected` but has NO EDID (0 bytes, no modes) and PipeWire marks every HDMI audio profile `available: no`: no live TV is on that port (TV off / wrong input / cable). KWin shows a fallback 1920x1080 output next to the laptop panel.
@@ -53,7 +54,7 @@ Everything below is what was actually done, in order. Scripts are idempotent and
 - 4K@60 needs a USB-C (DP alt mode) to HDMI 2.0 adapter; the built-in HDMI 1.4 port stops at 4K@30.
 - Jellyfin Desktop: first launch needs the server address (http://192.168.1.211:8096); the container's profile was not copied (it pointed at the `127.0.0.1` forwarder).
 - Steam: sign in and install Stardew Valley (saves are already in place); check Proton/Remote Play.
-- Retire the `tv` LXD container + host firewall/udev bits once everything is verified here.
+- Run `/tmp/hermes/remove-tv-container.sh` as root on the server (host cleanup after the container's removal; see `../tv/RETIRED.md`), then decide whether to delete `/home/alan/tv-home`.
 
 ## Remote control summary
 - Wake from suspend: magic packet to 2c:ea:7f:13:2b:61 (from the server on the LAN) or turn the controller on.
