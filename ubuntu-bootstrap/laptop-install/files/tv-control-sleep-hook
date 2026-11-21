@@ -1,0 +1,8 @@
+#!/bin/sh
+# systemd-sleep hook: put the TV to sleep before the laptop suspends (only if it is on our HDMI input),
+# and wake it + select HDMI 3 after resume. Installed as /usr/lib/systemd/system-sleep/tv-control.
+case "$1" in
+  pre)  timeout 20 /usr/local/bin/tv-control sleep 2>&1 | logger -t tv-control ;;
+  post) systemd-run --no-block --unit=tv-control-wake-$$ /bin/sh -c '/usr/local/bin/tv-control wake 2>&1 | logger -t tv-control' ;;
+esac
+exit 0

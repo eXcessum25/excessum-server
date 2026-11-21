@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Control the TCL TV from the TV box (laptop). Run as root (uses root's authorised adb key).
+
+  tv-control wake   Wake-on-LAN the TV, wait for it, select HDMI 3.   (laptop resume / boot)
+  tv-control sleep  If the TV is currently on HDMI 3 (this laptop), put it in standby.  (before suspend)
+  tv-control input  Print the TV's current input id.
+
+Why: see ubuntu-bootstrap/laptop-install/README.md, step 23+. The TV keeps Wi-Fi alive in
+"Network standby", so a magic packet wakes it; ADB (port 5555) selects the input and sends
+KEYCODE_SLEEP. A sleeping TV leaves a stale adb session, so the adb server is restarted each run.
+"""
+import fcntl, os, socket, subprocess, sys, time
+
+TV_IP = "192.168.1.79"
+TV_MAC = "14:ea:63:59:d4:5b"
+TV_ADB = TV_IP + ":5555"
+BCAST = "192.168.1.255"
+OUR_HDMI = "com.tcl.tvinput/.TvPassThroughService/HW17"     # HDMI 3 (HW15..HW18 = HDMI 1..4)
+OUR_HDMI_URI = "content://android.media.tv/passthrough/com.tcl.tvinput%2F.TvPassThroughService%2FHW17"
+
+
+def log(msg):
+    print("tv-control: " + msg, flush=True)
+
+
+def port_open(port, t=0.8):
+    s = socket.socket(); s.settimeout(t)
+    try:
+        s.connect((TV_IP, port)); return True
+    except OSError:
+        return False
+    finally:
+        s.close()
+
+
+def wol():
+    pkt = b"\xff" * 6 + bytes.fromhex(TV_MAC.replace(":", "")) * 16
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+    for dst in ((BCAST, 9), (TV_IP, 9)):
+        for _ in range(3):
+            s.sendto(pkt, dst); time.sleep(0.1)
+
+
+def run(cmd, t=10):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=t)
+        return (r.stdout + r.stderr).strip()
+    except subprocess.TimeoutExpired:
+        return "TIMEOUT"
+
+
+def adb_connect():
+    """Fresh adb server + connection. Returns True when the TV shows as 'device'."""
+    run(["pkill", "-9", "adb"], 5)
+    run(["adb", "start-server"], 10)
+    for _ in range(10):
+        run(["adb", "connect", TV_ADB], 8)
+        out = run(["adb", "devices"], 8)
+        if any(l.startswith(TV_ADB) and l.split()[-1] == "device" for l in out.splitlines()):
+            return True
+        time.sleep(0.7)
+    return False
+
+
+def shell(cmd, t=10):
+    return run(["adb", "-s", TV_ADB, "shell", cmd], t)
+
+
+def current_input():
+    return shell("getprop sys.tcl.inputid", 6).strip()
+
+
+def wake():
+    # After a suspend the network link can take several seconds to return: send the packet the
+    # moment a route exists, then every 2 s, and poll the TV every 0.5 s.
+    t0 = time.time()
+    if not port_open(5555, 0.4):
+        log("TV not reachable, sending magic packet (retrying until the network is up)")
+        last = 0.0
+        while True:
+            if time.time() - t0 > 60:
+                log("TV did not come up within 60 s"); return 1
+            if time.time() - last >= 2:
+                try:
+                    wol(); last = time.time()
+                except OSError:
+                    pass                      # network not up yet, retry immediately next loop
+            if port_open(5555, 0.4):
+                break
+            time.sleep(0.4)
+        log("TV answering after %.1f s" % (time.time() - t0))
+    if not adb_connect():
+        log("adb could not connect (key not authorised? debugging off?)"); return 1
+    for attempt in range(1, 4):
+        shell("am start -a android.intent.action.VIEW -d '%s'" % OUR_HDMI_URI)
+        for _ in range(8):                    # verify, polling up to 4 s
+            time.sleep(0.5)
+            if current_input() == OUR_HDMI:
+                log("TV on HDMI 3 (attempt %d, %.1f s total)" % (attempt, time.time() - t0)); return 0
+        log("input is not HDMI 3 yet, retrying")
+    log("could not select HDMI 3"); return 1
+
+
+def sleep():
+    if not port_open(5555, 1.5):
+        log("TV not reachable (already off?), nothing to do"); return 0
+    if not adb_connect():
+        log("adb could not connect, leaving the TV alone"); return 1
+    cur = current_input()
+    if cur != OUR_HDMI:
+        log("TV is on %r, not HDMI 3: leaving it on" % cur); return 0
+    shell("input keyevent KEYCODE_SLEEP")
+    log("sent standby to the TV")
+    return 0
+
+
+if __name__ == "__main__":
+    action = sys.argv[1] if len(sys.argv) > 1 else ""
+    lock = open("/run/tv-control.lock", "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    if action == "wake":
+        sys.exit(wake())
+    elif action == "sleep":
+        sys.exit(sleep())
+    elif action == "input":
+        adb_connect(); print(current_input())
+    else:
+        print(__doc__); sys.exit(2)

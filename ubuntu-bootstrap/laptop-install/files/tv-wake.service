@@ -1,0 +1,12 @@
+[Unit]
+Description=Wake the TV and select HDMI 3 at boot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/tv-control wake
+TimeoutStartSec=90
+
+[Install]
+WantedBy=multi-user.target
