@@ -1,0 +1,9 @@
+# Installed to /home/tv/.config/plasma_workspace.notifyrc (README step 27).
+# Mute KDE's "device added / removed" sounds (played by kded6) that fire every time the
+# Xbox controller connects or disconnects through the USB dongle. The popups stay; the
+# on-screen "Controller removed" message is Bigscreen's own OSD and is unaffected.
+[Event/deviceAdded]
+Action=Popup
+
+[Event/deviceRemoved]
+Action=Popup

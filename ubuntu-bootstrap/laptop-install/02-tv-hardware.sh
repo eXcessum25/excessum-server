@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Wake-on-LAN, controller wake, and TV control (wake/sleep/input/volume) for the TV/gaming laptop.
-# Runs ON THE LAPTOP as root, after 00-base.sh and 01-apps.sh. Idempotent. See README steps 12-25.
+# Runs ON THE LAPTOP as root, after 00-base.sh and 01-apps.sh. Idempotent. See README steps 12-27.
 #
 # Manual parts this script cannot do:
 #   * BIOS (F2): Power Management > Wake on LAN/WLAN = "LAN Only" (not the PXE variant).
