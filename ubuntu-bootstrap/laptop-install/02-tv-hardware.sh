@@ -33,6 +33,9 @@ install -m 644 "$F/tv-volume.service" /etc/systemd/system/tv-volume.service
 systemctl daemon-reload
 systemctl enable --now eee-off.service tv-wake.service tv-volume.service >/dev/null 2>&1 || true
 
+log "Mute KDE device added/removed sounds (controller connect/disconnect noise; user config for tv)"
+install -D -o tv -g tv -m 644 "$F/xdg/plasma_workspace.notifyrc" /home/tv/.config/plasma_workspace.notifyrc
+
 log "SSH key-only (only if root already has an authorized key, so a fresh box is never locked out)"
 if [[ -s /root/.ssh/authorized_keys ]]; then
   install -m 644 "$F/sshd-key-only.conf" /etc/ssh/sshd_config.d/10-key-only.conf
