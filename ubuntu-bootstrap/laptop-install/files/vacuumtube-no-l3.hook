@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = vacuumtube-bin
+
+[Action]
+Description = Re-disabling VacuumTube's L3 mute binding
+When = PostTransaction
+Exec = /usr/bin/python3 /usr/local/share/vacuumtube-no-l3-mute.py

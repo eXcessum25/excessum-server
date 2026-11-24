@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Wake-on-LAN, controller wake, and TV control (wake/sleep/input/volume) for the TV/gaming laptop.
-# Runs ON THE LAPTOP as root, after 00-base.sh and 01-apps.sh. Idempotent. See README steps 12-27.
+# Runs ON THE LAPTOP as root, after 00-base.sh and 01-apps.sh. Idempotent. See README steps 12-28.
 #
 # Manual parts this script cannot do:
 #   * BIOS (F2): Power Management > Wake on LAN/WLAN = "LAN Only" (not the PXE variant).
@@ -35,6 +35,11 @@ systemctl enable --now eee-off.service tv-wake.service tv-volume.service >/dev/n
 
 log "Mute KDE device added/removed sounds (controller connect/disconnect noise; user config for tv)"
 install -D -o tv -g tv -m 644 "$F/xdg/plasma_workspace.notifyrc" /home/tv/.config/plasma_workspace.notifyrc
+
+log "VacuumTube: L3 must not mute the player (L3/R3 are the TV volume buttons)"
+install -D -m 644 "$F/vacuumtube-no-l3-mute.py" /usr/local/share/vacuumtube-no-l3-mute.py
+install -D -m 644 "$F/vacuumtube-no-l3.hook" /etc/pacman.d/hooks/vacuumtube-no-l3.hook
+python3 /usr/local/share/vacuumtube-no-l3-mute.py || log "  VacuumTube not installed yet or changed; re-run after 01-apps.sh"
 
 log "SSH key-only (only if root already has an authorized key, so a fresh box is never locked out)"
 if [[ -s /root/.ssh/authorized_keys ]]; then
