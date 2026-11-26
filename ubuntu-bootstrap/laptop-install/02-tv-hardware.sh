@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Wake-on-LAN, controller wake, and TV control (wake/sleep/input/volume) for the TV/gaming laptop.
-# Runs ON THE LAPTOP as root, after 00-base.sh and 01-apps.sh. Idempotent. See README steps 12-30.
+# Runs ON THE LAPTOP as root, after 00-base.sh and 01-apps.sh. Idempotent. See README steps 12-31.
 #
 # Manual parts this script cannot do:
 #   * BIOS (F2): Power Management > Wake on LAN/WLAN = "LAN Only" (not the PXE variant).
@@ -38,6 +38,14 @@ install -m 755 "$F/tv-keepalive" /usr/local/bin/tv-keepalive
 install -m 644 "$F/tv-keepalive.service" /etc/systemd/system/tv-keepalive.service
 systemctl daemon-reload
 systemctl enable --now tv-keepalive.service >/dev/null 2>&1 || true
+
+log "Idle sleep: Bigscreen's blanket inhibition off, games (Steam/RetroArch) block sleep via tv-game-inhibit"
+install -D -m 644 "$F/xdg/plasmabigscreenrc" /etc/xdg/plasmabigscreenrc
+install -D -o tv -g tv -m 644 "$F/xdg/plasmabigscreenrc" /home/tv/.config/plasmabigscreenrc
+install -m 755 "$F/tv-game-inhibit" /usr/local/bin/tv-game-inhibit
+install -m 644 "$F/tv-game-inhibit.service" /etc/systemd/system/tv-game-inhibit.service
+systemctl daemon-reload
+systemctl enable --now tv-game-inhibit.service >/dev/null 2>&1 || true
 
 log "Mute KDE device added/removed sounds (controller connect/disconnect noise; user config for tv)"
 install -D -o tv -g tv -m 644 "$F/xdg/plasma_workspace.notifyrc" /home/tv/.config/plasma_workspace.notifyrc
