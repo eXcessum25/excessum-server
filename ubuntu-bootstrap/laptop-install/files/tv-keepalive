@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Keep the TCL TV awake while this laptop is awake and driving it (HDMI 3).
+
+Every PING_EVERY seconds, if the TV is on HDMI 3, send a harmless key (KEYCODE_SHIFT_LEFT) over adb,
+exactly like a remote press, so the TV's "no operation" power-off timer restarts (it switched the TV
+off every ~4 h even during YouTube, because HDMI video does not count as activity).
+
+Single place to fix: this process freezes when the laptop suspends, and tv-control-sleep-hook then
+puts the TV in standby. So the TV follows the laptop's sleep logic.
+
+Safety cap: if the controller has had no input for IDLE_CAP seconds, stop pinging (a forgotten
+autoplaying screen must not keep the TV on all night); the TV then times out by itself. Any
+controller input starts pinging again. Run as root by tv-keepalive.service.
+"""
+import fcntl, glob, os, re, select, socket, struct, subprocess, sys, time
+
+TV_IP = "192.168.1.79"; TV_ADB = TV_IP + ":5555"
+OUR_HDMI = "com.tcl.tvinput/.TvPassThroughService/HW17"
+KEY = "KEYCODE_SHIFT_LEFT"
+PING_EVERY = 300           # seconds
+IDLE_CAP = 5 * 3600        # stop pinging after 5 h without controller input
+PAD_NAME = "Generic X-Box pad"
+
+
+def log(m): print("tv-keepalive: " + m, flush=True)
+
+
+def tv_up():
+    s = socket.socket(); s.settimeout(1.0)
+    try: s.connect((TV_IP, 5555)); return True
+    except OSError: return False
+    finally: s.close()
+
+
+def adb(*args, t=8):
+    try:
+        r = subprocess.run(["adb", "-s", TV_ADB] + list(args), capture_output=True, text=True, timeout=t)
+        return r.returncode, (r.stdout + r.stderr).strip()
+    except subprocess.TimeoutExpired:
+        return 124, "TIMEOUT"
+
+
+def ensure_connected():
+    """True when adb talks to the TV. Reconnects without killing the server unless tv-control is idle."""
+    rc, out = adb("shell", "echo ok", t=6)
+    if rc == 0 and out.endswith("ok"): return True
+    lock = open("/run/tv-control.lock", "w")
+    try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)      # never fight a wake/sleep run
+    except OSError: return False
+    subprocess.run(["pkill", "-9", "adb"], capture_output=True)
+    subprocess.run(["adb", "start-server"], capture_output=True, timeout=10)
+    for _ in range(5):
+        subprocess.run(["adb", "connect", TV_ADB], capture_output=True, timeout=8)
+        rc, out = adb("shell", "echo ok", t=6)
+        if rc == 0 and out.endswith("ok"): return True
+        time.sleep(0.7)
+    return False
+
+
+def pad_nodes():
+    nodes = []
+    for blk in open("/proc/bus/input/devices").read().split("\n\n"):
+        if 'Name="%s"' % PAD_NAME in blk:
+            m = re.search(r"Handlers=.*?\b(event\d+)", blk)
+            if m: nodes.append("/dev/input/" + m.group(1))
+    return nodes
+
+
+class Pad:
+    """Passive (no grab) reader of the gamepad: only records the time of the last real button press."""
+    def __init__(self): self.fd = None; self.last = time.monotonic()
+
+    def poll(self):
+        if self.fd is None:
+            for n in pad_nodes():
+                try: self.fd = os.open(n, os.O_RDONLY | os.O_NONBLOCK); break
+                except OSError: pass
+        if self.fd is None: return
+        try:
+            while select.select([self.fd], [], [], 0)[0]:
+                data = os.read(self.fd, 24 * 64)
+                if not data: raise OSError
+                for i in range(0, len(data) - 23, 24):
+                    _, _, etype, code, val = struct.unpack("llHHi", data[i:i + 24])
+                    if etype == 1 and val == 1:                 # EV_KEY press (axes/drift ignored)
+                        self.last = time.monotonic()
+        except OSError:
+            try: os.close(self.fd)
+            except OSError: pass
+            self.fd = None
+            self.last = time.monotonic()                        # controller (re)connected = activity
+
+
+def main():
+    pad = Pad(); sent = skipped = 0; last_state = None
+    log("started: ping every %d s on HDMI 3, stop after %d h without controller input" % (PING_EVERY, IDLE_CAP // 3600))
+    next_ping = time.monotonic() + 30
+    while True:
+        time.sleep(5)
+        pad.poll()
+        if time.monotonic() < next_ping: continue
+        next_ping = time.monotonic() + PING_EVERY
+        idle = time.monotonic() - pad.last
+        if idle > IDLE_CAP:
+            if last_state != "capped": log("no controller input for %.1f h: not pinging (TV will time out by itself)" % (idle / 3600)); last_state = "capped"
+            continue
+        if not tv_up():
+            if last_state != "off": log("TV not reachable (off/standby): nothing to keep awake"); last_state = "off"
+            continue
+        if not ensure_connected():
+            if last_state != "noadb": log("adb not connected, will retry"); last_state = "noadb"
+            continue
+        rc, inp = adb("shell", "getprop sys.tcl.inputid", t=6)
+        if inp.strip() != OUR_HDMI:
+            if last_state != "other": log("TV is on %r, not HDMI 3: leaving it alone" % inp.strip()); last_state = "other"
+            continue
+        rc, out = adb("shell", "input keyevent " + KEY, t=6)
+        if rc == 0:
+            sent += 1
+            if last_state != "ok" or sent % 12 == 1: log("keep-alive sent (%d so far)" % sent)
+            last_state = "ok"
+        else:
+            log("keyevent failed: %s" % out[:80]); last_state = "fail"
+
+
+if __name__ == "__main__":
+    try: main()
+    except KeyboardInterrupt: sys.exit(0)

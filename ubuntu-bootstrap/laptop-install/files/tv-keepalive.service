@@ -1,0 +1,11 @@
+[Unit]
+Description=Keep the TV awake while the laptop is awake (adb key press every 5 min)
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/bin/tv-keepalive
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

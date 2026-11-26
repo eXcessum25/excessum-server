@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Wake-on-LAN, controller wake, and TV control (wake/sleep/input/volume) for the TV/gaming laptop.
-# Runs ON THE LAPTOP as root, after 00-base.sh and 01-apps.sh. Idempotent. See README steps 12-28.
+# Runs ON THE LAPTOP as root, after 00-base.sh and 01-apps.sh. Idempotent. See README steps 12-30.
 #
 # Manual parts this script cannot do:
 #   * BIOS (F2): Power Management > Wake on LAN/WLAN = "LAN Only" (not the PXE variant).
@@ -32,6 +32,12 @@ install -m 755 "$F/tv-volume" /usr/local/bin/tv-volume
 install -m 644 "$F/tv-volume.service" /etc/systemd/system/tv-volume.service
 systemctl daemon-reload
 systemctl enable --now eee-off.service tv-wake.service tv-volume.service >/dev/null 2>&1 || true
+
+log "TV keep-alive: key press every 5 min while the laptop is awake (TV powers off every ~4 h otherwise)"
+install -m 755 "$F/tv-keepalive" /usr/local/bin/tv-keepalive
+install -m 644 "$F/tv-keepalive.service" /etc/systemd/system/tv-keepalive.service
+systemctl daemon-reload
+systemctl enable --now tv-keepalive.service >/dev/null 2>&1 || true
 
 log "Mute KDE device added/removed sounds (controller connect/disconnect noise; user config for tv)"
 install -D -o tv -g tv -m 644 "$F/xdg/plasma_workspace.notifyrc" /home/tv/.config/plasma_workspace.notifyrc
