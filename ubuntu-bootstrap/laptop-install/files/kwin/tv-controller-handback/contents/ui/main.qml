@@ -10,6 +10,8 @@
 //     navigates Bigscreen. Re-asserted every 1.5 s, because the Home overlay calls
 //     endIgnoreSuppression whenever it closes, and the flag is a single on/off.
 //   - an app window active -> stop ignoring: the app gets the controller back.
+// The KDE logout/power screen (ksmserver-logout-greeter) counts as home: it is Bigscreen's own UI and
+// has no gamepad support of its own, so without this its buttons showed but could not be selected.
 import QtQuick
 import org.kde.kwin
 
@@ -19,7 +21,7 @@ Item {
     readonly property string svc: "org.kde.plasma.bigscreen.inputhandler"
 
     function isHome(w) {
-        return !w || w.desktopWindow || w.resourceClass === "plasmashell" || w.resourceClass === "org.kde.plasmashell" || w.resourceClass === "ksplashqml";
+        return !w || w.desktopWindow || w.resourceClass === "plasmashell" || w.resourceClass === "org.kde.plasmashell" || w.resourceClass === "ksplashqml" || w.resourceClass === "ksmserver-logout-greeter" || w.resourceClass === "org.kde.ksmserver-logout-greeter";
     }
 
     function evaluate(w) {
