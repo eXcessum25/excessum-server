@@ -1,0 +1,7 @@
+# Plasma Bigscreen defaults, installed to /etc/xdg/plasmabigscreenrc (and written live to
+# /home/tv/.config/plasmabigscreenrc by 02-tv-hardware.sh).
+# pmInhibitionEnabled=true (the default) makes Bigscreen hold a "system-wide inhibition" for the whole
+# session, so the laptop never idle-suspends. Off: only real wake locks (playing video, tv-game-inhibit)
+# block sleep, and a home screen or a paused video does not.
+[General]
+pmInhibitionEnabled=false
