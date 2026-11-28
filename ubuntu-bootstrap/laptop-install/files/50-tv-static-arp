@@ -1,0 +1,7 @@
+#!/bin/sh
+# NetworkManager dispatcher: pin the TCL TV's MAC in the laptop's neighbour table.
+# The TV is on Wi-Fi in power-save and often ignores the laptop's broadcast ARP requests, so
+# "No route to host" broke tv-volume (L3/R3), tv-control and the keep-alive. A permanent entry
+# makes them independent of ARP. Edit if the TV's IP/MAC change (same values as tv-control).
+[ "$2" = "up" ] || exit 0
+ip neigh replace 192.168.1.79 lladdr 14:ea:63:59:d4:5b dev "$1" nud permanent

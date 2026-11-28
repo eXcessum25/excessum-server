@@ -28,6 +28,7 @@ log "TV control: wake/sleep with the laptop, volume from L3/R3"
 install -m 755 "$F/tv-control" /usr/local/bin/tv-control
 install -D -m 755 "$F/tv-control-sleep-hook" /usr/lib/systemd/system-sleep/tv-control
 install -m 644 "$F/tv-wake.service" /etc/systemd/system/tv-wake.service
+install -m 755 "$F/50-tv-static-arp" /etc/NetworkManager/dispatcher.d/50-tv-static-arp
 install -m 755 "$F/tv-volume" /usr/local/bin/tv-volume
 install -m 644 "$F/tv-volume.service" /etc/systemd/system/tv-volume.service
 systemctl daemon-reload
