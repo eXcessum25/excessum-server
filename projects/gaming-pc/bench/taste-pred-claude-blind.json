@@ -1,0 +1,39 @@
+{
+ "label": "claude-blind",
+ "seconds": 0,
+ "pred": {
+  "1": "ok",
+  "2": "loved",
+  "3": "loved",
+  "4": "loved",
+  "5": "loved",
+  "6": "loved",
+  "7": "ok",
+  "8": "loved",
+  "9": "loved",
+  "10": "loved",
+  "11": "ok",
+  "12": "ok",
+  "13": "loved",
+  "14": "ok",
+  "15": "disliked",
+  "16": "loved",
+  "17": "disliked",
+  "18": "ok",
+  "19": "disliked",
+  "20": "ok",
+  "21": "loved"
+ },
+ "leaked": [
+  2,
+  4,
+  5,
+  7,
+  13,
+  15,
+  17,
+  19,
+  21
+ ],
+ "raw": "written by Claude (Hermes) from taste-prompt.txt before scoring; items in 'leaked' were already known to it from earlier chats/notes"
+}

@@ -1,0 +1,86 @@
+You are a TV recommender for one viewer. Below are shows he has already rated (LOVED / OK / DISLIKED), some with his own notes. Notes carry the real reasons, so use them. 'OK' means lukewarm.
+
+HIS RATINGS:
+- A Knight of the Seven Kingdoms (2026) [Action,Adventure,Drama,Fantasy] -> LOVED: Absolutely loved it. Note: grounded medieval fantasy is fine, so the dislike is for modern paranormal, not all fantasy.
+- Adolescence (2025) [Crime,Drama,Mini-Series,Thriller] -> LOVED
+- Beast Games (2024) [Game Show,Reality] -> LOVED
+- Breaking Bad (2008) [Crime,Drama,Thriller,Western] -> LOVED
+- Chuck (2007) [Action,Adventure,Comedy,Drama] -> LOVED: Finished it (2026-11-25), liked it a lot: tongue in cheek and silly. Tailed off later, not in Psych's league, but enjoyed
+- Clarkson's Farm (2021) [Comedy,Documentary,Reality] -> LOVED: Loved first few seasons, has not watched the last 2. Pattern: loves long-running reality/doc shows early, then drifts (Wrexham too).
+- Dept. Q (2025) [Crime,Drama,Mystery,Thriller] -> LOVED: Watched S1 (2026-11): fantastic, cannot wait for S2
+- Dexter: New Blood (2021) [Crime,Drama,Mystery] -> LOVED
+- Downton Abbey (2010) [Drama,Romance] -> LOVED: Great. Period drama is fine when well made.
+- Fallout (2024) [Action,Drama,Science Fiction,War] -> LOVED: Loved it: sci-fi is fine when it is not supernatural/paranormal.
+- His & Hers (2026) (2026) [Drama,Mini-Series,Mystery,Thriller] -> LOVED
+- House (2004) [Drama,Mystery,Suspense] -> LOVED
+- House of the Dragon (2022) [Action,Adventure,Drama,Fantasy,War] -> LOVED
+- Line of Duty (2012) [Crime,Drama,Mystery,Thriller] -> LOVED
+- Louis Theroux Interviews... (2022) [Documentary] -> LOVED
+- Louis Theroux's Forbidden America (2022) [Documentary] -> LOVED
+- Louis Theroux's LA Stories (2014) [Documentary] -> LOVED
+- Louis Theroux: By Reason of Insanity (2015) [Documentary,Mini-Series,Reality] -> LOVED
+- Louis Theroux: Dark States (2017) [Documentary] -> LOVED
+- Louis Theroux: Extreme Love (2012) [Documentary] -> LOVED
+- Louis Theroux: Life On The Edge (2020) [Documentary] -> LOVED
+- Louis Theroux: Miami Mega Jail (2011) [Documentary] -> LOVED
+- MINDHUNTER (2017) [Crime,Drama,Thriller] -> LOVED: Loved; wanted a season 3 (cancelled). Likes grounded crime-psychology drama.
+- Mare of Easttown (2021) [Crime,Drama,Mystery] -> LOVED:  Loved, 'particularly like'; does not need to be a one-off miniseries.
+- NCIS (2003) [Action,Adventure,Crime,Drama,Mystery,Thriller] -> LOVED: Loved first ~4 seasons, hooked (said 2026-11-25), then drifted away and stopped. Likes the fun crimes and characters, tongue-in-cheek ensemble; dislikes one-genius-does-everything (The Mentalist) and shows not tongue-in-cheek enough (vs Psych)
+- Psych (2006) [Comedy,Crime,Drama,Mystery] -> LOVED: Amazing show (said 2026-11-25). Quippy case-of-the-week mystery with a fun duo; wants more like it, not mainly comedy
+- Reacher (2022) [Action,Crime,Drama,Thriller] -> LOVED
+- Resident Alien (2021) [Comedy,Drama,Mystery,Science Fiction] -> LOVED
+- Scrubs (2001) [Comedy,Drama] -> LOVED
+- Squid Game (2021) [Action,Drama,Mystery,Thriller] -> LOVED
+- Squid Game: The Challenge (2023) [Game Show,Reality] -> LOVED
+- The Child Snatcher: Manhunt (2023) [Crime,Documentary] -> LOVED
+- The Following (2013) [Crime,Drama,Horror,Mystery,Thriller] -> LOVED: Loved it (2026-11-25). Serial-killer/cult thriller with a hook, fits his serial-killer-story liking despite being darker than his usual
+- The Gentlemen (2024) [Action,Crime,Drama] -> LOVED
+- The Night Agent (2023) [Action,Drama,Thriller] -> LOVED
+- The Office (2001) [Comedy,Drama] -> LOVED: UK original (2001).
+- The Office (US) (2005) [Comedy] -> LOVED
+- The Penguin (2024) [Action,Crime,Mini-Series,Thriller] -> LOVED:  Watched ep1 of The Penguin (2026-11-09): great. Finished/loved (2026-11-15).
+- The Traitors (2022) [Game Show,Reality,Thriller] -> LOVED
+- Two and a Half Men (2003) [Comedy,Romance] -> LOVED: Great. Multi-cam sitcom he likes.
+- UNTAMED (2025) [Drama,Mystery,Thriller] -> LOVED
+- Veronica Mars (2004) [Crime,Drama,Mystery,Thriller] -> LOVED: Amazing, at least the first 2 seasons (said 2026-11-25). Wants something like it: teen/young noir mystery with a season arc, snark and a strong lead
+- Yellowstone (2018) (2018) [Drama,Western] -> LOVED: Loved. Has NOT watched the spin-offs (1883, 1923, Dutton Ranch): strong recommendation candidates.
+- Bad Sisters (2022) [Comedy,Drama] -> OK: Watched S1 (2026-11): good idea with potential but a chore to finish; S2 not started
+- Below Deck Sailing Yacht (2020) [Reality] -> OK
+- Black Bird (2022) [Crime,Drama,Mini-Series,Thriller] -> OK:  Watched (2026-11-15): ok, no regrets, not great. Enjoys serial-killer stories.
+- Castle (2009) (2009) [Comedy,Crime,Drama,Mystery,Romance] -> OK: Watched (2026-11-25): decent, not great
+- Legends (2026) (2026) [Crime,Drama,Thriller] -> OK: Watched ep1, kinda liked it, never continued (lukewarm; treat as weak positive/drop-off)
+- Mayor of Kingstown (2021) [Crime,Drama,Thriller] -> OK
+- Only Murders in the Building (2021) [Comedy,Crime,Drama,Mystery,Thriller] -> OK
+- That '90s Show (2023) [Comedy,Romance] -> OK: Watched ~5 eps, did not hook him, lukewarm (3/5). Drops shows that bore him; sitcom nostalgia is not a draw.
+- The Mentalist (2008) [Crime,Drama,Mystery,Suspense,Thriller] -> OK: Watched S1-2 (2026-11-25): too samey every episode; nice to pop back to occasionally, not one to watch regularly
+- The Undoing (2020) [Crime,Drama,Mini-Series,Mystery,Thriller] -> OK: Watched (2026-11): okay, probably better than Bad Sisters overall, but a bit of a grind
+- The White Lotus (2021) [Comedy,Drama] -> OK
+- White Collar (2009) [Comedy,Crime,Mystery] -> OK: Watched 1-2 seasons (2026-11-25), definitely not hooked; lukewarm, drifted
+- Bones (2005) [Comedy,Crime,Drama,Mystery,Romance] -> DISLIKED: Tried (2026-11-25), stopped after 1-2 episodes: felt boring. Despite being an ensemble forensic show like NCIS, it did not hook
+- Space Force (2020) [Comedy] -> DISLIKED: Meh, did not like it. NOT suitable for background viewing (needs attention). Background-friendly sitcoms matter to him.
+
+Predict how he would rate each of these shows he has NOT rated here. Use only loved, ok or disliked.
+
+1. Reality Check: Inside America's Next Top Model (2026) [Documentary,Reality] Models, judges and "ANTM" insiders — including Tyra Banks — look back at the reality show's complicated legacy in this eye-opening documentary series.
+2. The Big Bang Theory (2007) [Comedy,Romance] A woman who moves into an apartment across the hall from two brilliant but socially awkward physicists shows them how little they know about life outside of the laboratory.
+3. Louis Theroux: Altered States (2018) [Documentary,Mini-Series] Louis Theroux returns with a new series exploring the unusual ways modern America deals with birth, love and death. Changing social attitudes and radical new laws have transformed how Americans can ex
+4. The Sopranos (1999) [Crime,Drama] New Jersey mob boss Tony Soprano deals with personal and professional issues in his home and business life that affect his mental state, leading him to seek professional psychiatric counseling.
+5. Louis Theroux's Weird Weekends (1998) [Documentary] Louis Theroux gives viewers the chance to get brief glimpses of things they wouldn't normally come into contact with. In most cases this means interviewing people with extreme beliefs of some kind, or
+6. Game of Thrones (2011) [Action,Adventure,Drama,Fantasy] Seven noble families fight for control of the mythical land of Westeros. Friction between the houses leads to full-scale war. All while a very ancient evil awakens in the farthest north. Amidst the wa
+7. The Lincoln Lawyer (2022) [Crime,Drama,Thriller] Sidelined after an accident, hotshot Los Angeles lawyer Mickey Haller restarts his career — and his trademark Lincoln — when he takes on a murder case.
+8. Run Away (2026) [Drama,Mini-Series,Mystery,Thriller] A desperate father searching for his runaway daughter gets caught up in a murder case — and stumbles upon secrets which could destroy his family for good.
+9. When Louis Met (2000) [Documentary] When Louis Met... is a series of documentary films made by Bafta award-winning film-maker Louis Theroux. In the series, Theroux accompanies a different British celebrity in each programme as they go a
+10. The Beast in Me (2025) [Drama,Mini-Series,Mystery,Thriller] Since the tragic death of her young son, acclaimed author Aggie Wiggs has receded from public life, unable to write, a ghost of her former self. But she finds an unlikely subject for a new book when t
+11. Exterminate All the Brutes (2021) [Documentary,History,Mini-Series] From acclaimed filmmaker Raoul Peck, is a four-part hybrid docuseries that provides a visually arresting journey through time, into the darkest hours of humanity. Through his personal voyage, Peck dec
+12. Superstore (2015) [Comedy] At a big-box megastore in St. Louis, a group of employees with larger-than-life personalities put up with customers, day-to-day duties and each other.
+13. Welcome to Wrexham (2022) [Documentary,Reality,Sport] Two Hollywood stars buy Wrexham football club, a struggling Welsh team in a working-class town.
+14. Below Deck Down Under (2022) [Reality] Set against the stunning backdrop of the tropical Whitsunday Islands and world-famous Great Barrier Reef in northeastern Australia, the series explores the complex, often explosive dynamics of the cre
+15. Severance (2022) [Drama,Mystery,Science Fiction,Thriller] Mark leads a team of office workers whose memories have been surgically divided between their work and personal lives. When a mysterious colleague appears outside of work, it begins a journey to disco
+16. Dexter: Original Sin (2024) [Crime,Drama] When his bloodthirsty urges can't be ignored any longer, Dexter must learn to channel his inner darkness. With the guidance of his father, Harry, he adopts a Code designed to help him find and kill pe
+17. Widow's Bay (2026) [Comedy,Horror] A New England mayor trying to boost tourism on his island must navigate strange events suggesting it might be cursed.
+18. Colin from Accounts (2022) [Comedy,Drama,Romance] Centred on Ashley and Gordon, two single(ish), complex humans who are brought together by a car accident and an injured dog, Colin from Accounts is about flawed, funny people choosing each other and b
+19. The Wire (2002) [Crime,Drama,Thriller] Follows one single drug and homicide investigation throughout the length of an entire season. Centered on the drug culture of inner-city Baltimore, the series' storyline unfolds from the points of vie
+20. Wednesday (2022) [Comedy,Drama,Fantasy,Horror,Mystery] Smart, sarcastic and a little dead inside, Wednesday Addams investigates a murder spree while making new friends — and foes — at Nevermore Academy.
+21. Silicon Valley (2014) [Comedy,Drama] In the high-tech gold rush of modern Silicon Valley, the people most qualified to succeed are the least capable of handling success. A comedy partially inspired by Mike Judge's own experiences as a Si
+
+Answer with ONLY a JSON list, one object per show, in the same order: [{"n": 1, "title": "...", "rating": "loved|ok|disliked", "reason": "one short sentence"}, ...]

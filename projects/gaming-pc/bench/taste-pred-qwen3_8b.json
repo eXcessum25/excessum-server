@@ -1,0 +1,28 @@
+{
+ "label": "qwen3_8b",
+ "seconds": 17,
+ "pred": {
+  "1": "loved",
+  "2": "ok",
+  "3": "loved",
+  "4": "loved",
+  "5": "loved",
+  "6": "loved",
+  "7": "loved",
+  "8": "loved",
+  "9": "loved",
+  "10": "loved",
+  "11": "loved",
+  "12": "ok",
+  "13": "loved",
+  "14": "ok",
+  "15": "ok",
+  "16": "loved",
+  "17": "ok",
+  "18": "ok",
+  "19": "loved",
+  "20": "ok",
+  "21": "ok"
+ },
+ "raw": "[\n  {\"n\": 1, \"title\": \"Reality Check: Inside America's Next Top Model\", \"rating\": \"loved\", \"reason\": \"Loves long-running reality/doc shows early, and this is a documentary on a reality show with a compelling legacy.\"},\n  {\"n\": 2, \"title\": \"The Big Bang Theory\", \"rating\": \"ok\", \"reason\": \"Likes sitcoms with tongue-in-cheek humor, but this is more ensemble-based and less quirky than his favorites.\"},\n  {\"n\": 3, \"title\": \"Louis Theroux: Altered States\", \"rating\": \"loved\", \"reason\": \"Loves Louis Theroux documentaries; this explores unique social issues with his signature style.\"},\n  {\"n\": 4, \"title\": \"The Sopranos\", \"rating\": \"loved\", \"reason\": \"Loves grounded crime dramas with complex characters and dark themes, similar to Breaking Bad and The Following.\"},\n  {\"n\": 5, \"title\": \"Louis Theroux's Weird Weekends\", \"rating\": \"loved\", \"reason\": \"Loves Louis Theroux's documentary style; this series offers unique, in-depth looks at extreme beliefs and lifestyles.\"},\n  {\"n\": 6, \"title\": \"Game of Thrones\", \"rating\": \"loved\", \"reason\": \"Loves grounded medieval fantasy, and this is a well-made fantasy series with epic storytelling.\"},\n  {\"n\": 7, \"title\": \"The Lincoln Lawyer\", \"rating\": \"loved\", \"reason\": \"Loves crime dramas with strong character arcs and legal intrigue, similar to The Following and Dexter.\"},\n  {\"n\": 8, \"title\": \"Run Away\", \"rating\": \"loved\", \"reason\": \"Loves mystery/thriller miniseries with family drama and suspense, similar to Mare of Easttown and The Night Agent.\"},\n  {\"n\": 9, \"title\": \"When Louis Met\", \"rating\": \"loved\", \"reason\": \"Loves Louis Theroux's documentary style; this series offers unique, in-depth looks at celebrities and their lives.\"},\n  {\"n\": 10, \"title\": \"The Beast in Me\", \"rating\": \"loved\", \"reason\": \"Loves mystery/thriller miniseries with psychological depth and family drama, similar to The Night Agent and The Following.\"},\n  {\"n\": 11, \"title\": \"Exterminate All the Brutes\", \"rating\": \"loved\", \"reason\": \"Loves documentary series with historical depth and social commentary, similar to Louis Theroux's work.\"},\n  {\"n\": 12, \"title\": \"Superstore\", \"rating\": \"ok\", \"reason\": \"Likes sitcoms with humor, but this is more ensemble-based and less quirky than his favorites.\"},\n  {\"n\": 13, \"title\": \"Welcome to Wrexham\", \"rating\": \"loved\", \"reason\": \"Loves long-running reality/doc shows early, and this is a compelling documentary on a sports team with a unique story.\"},\n  {\"n\": 14, \"title\": \"Below Deck Down Under\", \"rating\": \"ok\", \"reason\": \"Likes reality shows, but this is more about the crew dynamics than his preferred doc-style shows.\"},\n  {\"n\": 15, \"title\": \"Severance\", \"rating\": \"ok\", \"reason\": \"Likes sci-fi when grounded, but this is more psychological and less action-oriented than his favorites.\"},\n  {\"n\": 16, \"title\": \"Dexter: Original Sin\", \"rating\": \"loved\", \"reason\": \"Loves serial-killer stories with a strong moral code, similar to Dexter: New Blood and The Following.\"},\n  {\"n\": 17, \"title\": \"Widow's Bay\", \"rating\": \"ok\", \"reason\": \"Likes horror with a twist, but this is more supernatural and less grounded than his preferred style.\"},\n  {\"n\": 18, \"title\": \"Colin from Accounts\", \"rating\": \"ok\", \"reason\": \"Likes sitcoms with humor, but this is more character-driven and less quirky than his favorites.\"},\n  {\"n\": 19, \"title\": \"The Wire\", \"rating\": \"loved\", \"reason\": \"Loves crime dramas with complex social commentary and deep character development, similar to The Sopranos and Breaking Bad.\"},\n  {\"n\": 20, \"title\": \"Wednesday\", \"rating\": \"ok\", \"reason\": \"Likes dark fantasy with a twist, but this is more horror-comedy and less grounded than his preferred style.\"},\n  {\"n\": 21, \"title\": \"Silicon Valley\", \"rating\": \"ok\", \"reason\": \"Likes sitcoms with humor, but this is more satirical and less quirky than his favorites.\"}\n]"
+}

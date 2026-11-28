@@ -69,6 +69,30 @@ Read it carefully:
   30B thinking model is accurate but slow, and Strata gets near-top accuracy from a far larger model at 30-40 tok/s
   without needing to think. Next useful tests: Strata with thinking on, harder/longer tasks, a dense 30B.
 
+## Test A: predicting Alan's TV ratings (2026-11-28)
+Harness: [bench/taste_test.py](bench/taste_test.py). 21 rated shows held out (12 loved, 6 ok, 3 disliked); the model sees the other
+57 ratings with Alan's notes (`taste-prompt.txt`) and predicts loved/ok/disliked for each. Scored against what he said.
+"Clean 12" = the held-out shows Claude had no prior knowledge of (Claude's own blind answers were contaminated for 9 of 21
+by earlier chats).
+
+| Predictor | All 21 | Clean 12 | Notes |
+|---|---|---|---|
+| Always "loved" (baseline) | 12/21 (57%) | 7/12 (58%) | the majority class; **the bar to beat** |
+| Claude, blind (contaminated) | 18/21 (86%) | 9/12 (75%) | written before scoring; the 86% is inflated by leakage |
+| qwen3:30b, thinking | 11/21 (52%) | 6/12 (50%) | 106 s; balanced accuracy 0.50 |
+| qwen3:8b, thinking | 10/21 (48%) | 6/12 (50%) | 209 s |
+| qwen3:8b, no thinking | 10/21 (48%) | 7/12 (58%) | 17 s |
+| Strata | pending | pending | |
+
+Findings: the local Qwen models did **no better than guessing "loved" every time** (exact and loved-vs-not scores at or below
+the baseline). They ignored his notes: the 30B called Severance and The Wire (notes: slow cerebral, "boring") loved, and
+Game of Thrones disliked despite House of the Dragon being loved. Only 21 items, one run, and loved-vs-ok is a fuzzy
+boundary, so this is a weak negative, not proof; but there is no sign the 8B/30B add taste signal over the prior.
+
+Operational finding: **Windows went to sleep mid-test** (inference is not user activity for Windows' idle timer). The runs
+finished first, but a longer run would be cut off. Needs a keep-awake while a job runs (e.g. `powercfg /requestsoverride
+process ollama.exe system`, only while the server is running) or the job script should stop it from sleeping.
+
 ## RAM question (should we buy 2 × 32 GB?)
 - Board supports up to 128 GB; four slots now full of 8 GB sticks. Replace them with one matched 2-stick kit (mixing is
   not advised; two sticks run faster and more reliably than four on AM4).

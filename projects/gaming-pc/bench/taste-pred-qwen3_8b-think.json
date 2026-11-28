@@ -1,0 +1,28 @@
+{
+ "label": "qwen3_8b-think",
+ "seconds": 209,
+ "pred": {
+  "1": "loved",
+  "2": "ok",
+  "3": "loved",
+  "4": "loved",
+  "5": "loved",
+  "6": "loved",
+  "7": "loved",
+  "8": "loved",
+  "9": "loved",
+  "10": "loved",
+  "11": "loved",
+  "12": "loved",
+  "13": "loved",
+  "14": "ok",
+  "15": "ok",
+  "16": "loved",
+  "17": "disliked",
+  "18": "ok",
+  "19": "loved",
+  "20": "ok",
+  "21": "ok"
+ },
+ "raw": "[{\"n\": 1, \"title\": \"Reality Check: Inside America's Next Top Model (2026)\", \"rating\": \"loved\", \"reason\": \"Loves documentary series about reality shows, similar to Louis Theroux's work.\"}, {\"n\": 2, \"title\": \"The Big Bang Theory (2007)\", \"rating\": \"ok\", \"reason\": \"Multi-cam sitcoms are appreciated, but may not hook as strongly as his favorites.\"}, {\"n\": 3, \"title\": \"Louis Theroux: Altered States (2018)\", \"rating\": \"loved\", \"reason\": \"All Louis Theroux documentaries are highly rated.\"}, {\"n\": 4, \"title\": \"The Sopranos (1999)\", \"rating\": \"loved\", \"reason\": \"Crime drama with strong character-driven storytelling aligns with his preferences.\"}, {\"n\": 5, \"title\": \"Louis Theroux's Weird Weekends (1998)\", \"rating\": \"loved\", \"reason\": \"All Louis Theroux documentaries are highly rated.\"}, {\"n\": 6, \"title\": \"Game of Thrones (2011)\", \"rating\": \"loved\", \"reason\": \"Grounded medieval fantasy and epic storytelling match his tastes.\"}, {\"n\": 7, \"title\": \"The Lincoln Lawyer (2022)\", \"rating\": \"loved\", \"reason\": \"Crime thriller with a compelling protagonist fits his preferred genre.\"}, {\"n\": 8, \"title\": \"Run Away (2026)\", \"rating\": \"loved\", \"reason\": \"Mystery/thriller mini-series align with his love for suspenseful storytelling.\"}, {\"n\": 9, \"title\": \"When Louis Met (2000)\", \"rating\": \"loved\", \"reason\": \"All Louis Theroux documentaries are highly rated.\"}, {\"n\": 10, \"title\": \"The Beast in Me (2025)\", \"rating\": \"loved\", \"reason\": \"Mystery/thriller mini-series with psychological depth appeals to his tastes.\"}, {\"n\": 11, \"title\": \"Exterminate All the Brutes (2021)\", \"rating\": \"loved\", \"reason\": \"Documentary series with historical depth and social commentary aligns with his interests.\"}, {\"n\": 12, \"title\": \"Superstore (2015)\", \"rating\": \"loved\", \"reason\": \"Multi-cam sitcom with workplace humor matches his preferred comedy style.\"}, {\"n\": 13, \"title\": \"Welcome to Wrexham (2022)\", \"rating\": \"loved\", \"reason\": \"Reality/doc series about sports and community resonates with his love for such formats.\"}, {\"n\": 14, \"title\": \"Below Deck Down Under (2022)\", \"rating\": \"ok\", \"reason\": \"Reality show with exotic settings may be enjoyable but not as engaging as his favorites.\"}, {\"n\": 15, \"title\": \"Severance (2022)\", \"rating\": \"ok\", \"reason\": \"Sci-fi thriller with psychological elements may be too cerebral for his taste.\"}, {\"n\": 16, \"title\": \"Dexter: Original Sin (2024)\", \"rating\": \"loved\", \"reason\": \"Crime drama with a dark, grounded tone fits his preferred style.\"}, {\"n\": 17, \"title\": \"Widow's Bay (2026)\", \"rating\": \"disliked\", \"reason\": \"Horror-comedy blend may clash with his preference for serious crime dramas.\"}, {\"n\": 18, \"title\": \"Colin from Accounts (2022)\", \"rating\": \"ok\", \"reason\": \"Comedy with quirky characters may be tolerable but not as engaging as his favorites.\"}, {\"n\": 19, \"title\": \"The Wire (2002)\", \"rating\": \"loved\", \"reason\": \"Crime drama with social commentary and intricate plotting aligns with his tastes.\"}, {\"n\": 20, \"title\": \"Wednesday (2022)\", \"rating\": \"ok\", \"reason\": \"Fantasy-horror-comedy mix may not align with his preference for grounded genres.\"}, {\"n\": 21, \"title\": \"Silicon Valley (2014)\", \"rating\": \"ok\", \"reason\": \"Comedy with tech themes may be enjoyable but not as strong as his favorite sitcoms.\"}]"
+}

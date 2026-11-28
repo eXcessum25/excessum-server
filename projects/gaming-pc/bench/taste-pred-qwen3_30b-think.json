@@ -1,0 +1,28 @@
+{
+ "label": "qwen3_30b-think",
+ "seconds": 106,
+ "pred": {
+  "1": "ok",
+  "2": "ok",
+  "3": "loved",
+  "4": "loved",
+  "5": "loved",
+  "6": "disliked",
+  "7": "ok",
+  "8": "ok",
+  "9": "loved",
+  "10": "ok",
+  "11": "ok",
+  "12": "ok",
+  "13": "loved",
+  "14": "ok",
+  "15": "loved",
+  "16": "loved",
+  "17": "disliked",
+  "18": "loved",
+  "19": "loved",
+  "20": "disliked",
+  "21": "ok"
+ },
+ "raw": "[\n  {\"n\": 1, \"title\": \"Reality Check: Inside America's Next Top Model\", \"rating\": \"ok\", \"reason\": \"Not Louis Theroux, too superficial for his taste\"},\n  {\"n\": 2, \"title\": \"The Big Bang Theory\", \"rating\": \"ok\", \"reason\": \"Standard sitcom, not tongue-in-cheek enough like Psych\"},\n  {\"n\": 3, \"title\": \"Louis Theroux: Altered States\", \"rating\": \"loved\", \"reason\": \"Louis Theroux documentary series he adores\"},\n  {\"n\": 4, \"title\": \"The Sopranos\", \"rating\": \"loved\", \"reason\": \"Grounded crime-psychology drama like Mindhunter\"},\n  {\"n\": 5, \"title\": \"Louis Theroux's Weird Weekends\", \"rating\": \"loved\", \"reason\": \"Classic Louis Theroux documentary he'd love\"},\n  {\"n\": 6, \"title\": \"Game of Thrones\", \"rating\": \"disliked\", \"reason\": \"Supernatural fantasy, unlike his loved grounded medieval shows\"},\n  {\"n\": 7, \"title\": \"The Lincoln Lawyer\", \"rating\": \"ok\", \"reason\": \"Serious crime drama without strong mystery arc\"},\n  {\"n\": 8, \"title\": \"Run Away\", \"rating\": \"ok\", \"reason\": \"Standard mystery thriller like Black Bird\"},\n  {\"n\": 9, \"title\": \"When Louis Met\", \"rating\": \"loved\", \"reason\": \"Louis Theroux documentary series he adores\"},\n  {\"n\": 10, \"title\": \"The Beast in Me\", \"rating\": \"ok\", \"reason\": \"Grief-driven mystery, not as engaging as Veronica Mars\"},\n  {\"n\": 11, \"title\": \"Exterminate All the Brutes\", \"rating\": \"ok\", \"reason\": \"Serious documentary, not as compelling as Theroux\"},\n  {\"n\": 12, \"title\": \"Superstore\", \"rating\": \"ok\", \"reason\": \"Background sitcom, not engaging like Scrubs\"},\n  {\"n\": 13, \"title\": \"Welcome to Wrexham\", \"rating\": \"loved\", \"reason\": \"Similar to Clarkson's Farm, loves long-running reality docs\"},\n  {\"n\": 14, \"title\": \"Below Deck Down Under\", \"rating\": \"ok\", \"reason\": \"Similar to Below Deck Sailing Yacht, lukewarm reality\"},\n  {\"n\": 15, \"title\": \"Severance\", \"rating\": \"loved\", \"reason\": \"Grounded sci-fi mystery like Fallout\"},\n  {\"n\": 16, \"title\": \"Dexter: Original Sin\", \"rating\": \"loved\", \"reason\": \"Dexter prequel, he loved Dexter: New Blood\"},\n  {\"n\": 17, \"title\": \"Widow's Bay\", \"rating\": \"disliked\", \"reason\": \"Horror with supernatural elements, not his style\"},\n  {\"n\": 18, \"title\": \"Colin from Accounts\", \"rating\": \"loved\", \"reason\": \"Character-driven comedy like Chuck and Scrubs\"},\n  {\"n\": 19, \"title\": \"The Wire\", \"rating\": \"loved\", \"reason\": \"Grounded crime drama with deep realism\"},\n  {\"n\": 20, \"title\": \"Wednesday\", \"rating\": \"disliked\", \"reason\": \"Supernatural horror, unlike his loved sci-fi\"},\n  {\"n\": 21, \"title\": \"Silicon Valley\", \"rating\": \"ok\", \"reason\": \"Sitcom with samey format like The Mentalist\"}\n]"
+}
