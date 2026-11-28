@@ -1,0 +1,87 @@
+{
+ "model": "qwen3_8b",
+ "score": 7,
+ "of": 10,
+ "results": [
+  {
+   "task": "logic",
+   "pass": true,
+   "note": "Bob",
+   "tokens": 2,
+   "seconds": 13.8,
+   "answer": "Bob"
+  },
+  {
+   "task": "arithmetic",
+   "pass": true,
+   "note": "### \u2705 **Final Answer: 11:57**",
+   "tokens": 310,
+   "seconds": 5.4,
+   "answer": "To find the arrival time, we need to calculate the total travel time and then add it to the departure time.\n\n---\n\n### **Step 1: Calculate travel time**\n\nThe train travels **210 km** at a constant speed of **84 km/h**.\n\n$$\n\\text{Time} = \\frac{\\text{Distance}}{\\text{Speed}} = \\frac{210}{84} = 2.5 \\text{ hours}\n$$\n\nConvert 2.5 hours to hours and minutes:\n\n$$\n2.5 \\text{ hours} = 2 \\text{ hours and } 30 \\text{ minutes}\n$$\n\n---\n\n### **Step 2: Add the stop time**\n\nThe train makes a **12-minute stop**.\n\n$$\n\\text{Total time} = 2 \\text{ hours } 30 \\text{ minutes} + 12 \\text{ minutes} = 2 \\text{ hours } "
+  },
+  {
+   "task": "code_parse",
+   "pass": false,
+   "note": "       ~~~~~~~~~~~~~~^^^^^^^^^\n  File \"/srv/hermes/.hermes/cache/scratch/tmpy0ulie_o.py\", line 5, in parse_duration\n    num = int(part[:-1])\nValueError: invalid literal for int() with base 10: '1h30'\n",
+   "tokens": 112,
+   "seconds": 2.0,
+   "answer": "```python\ndef parse_duration(s):\n    total = 0\n    parts = s.split()\n    for part in parts:\n        num = int(part[:-1])\n        unit = part[-1]\n        if unit == 'd':\n            total += num * 86400\n        elif unit == 'h':\n            total += num * 3600\n        elif unit == 'm':\n            total += num * 60\n        elif unit == 's':\n            total += num\n    return total\n```"
+  },
+  {
+   "task": "code_fix",
+   "pass": true,
+   "note": "",
+   "tokens": 86,
+   "seconds": 1.5,
+   "answer": "```python\ndef bsearch(a, x):\n    lo, hi = 0, len(a) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if a[mid] == x: return mid\n        if a[mid] < x: lo = mid + 1\n        else: hi = mid - 1\n    return -1\n```"
+  },
+  {
+   "task": "json_extract",
+   "pass": true,
+   "note": "{'customer': 'Priya Nair', 'items': [{'name': 'oak shelf brackets', 'qty': 3}, {'name': 'brass screw",
+   "tokens": 93,
+   "seconds": 1.6,
+   "answer": "{\n  \"customer\": \"Priya Nair\",\n  \"items\": [\n    {\n      \"name\": \"oak shelf brackets\",\n      \"qty\": 3\n    },\n    {\n      \"name\": \"brass screws (box)\",\n      \"qty\": 12\n    }\n  ],\n  \"total_gbp\": 45.5,\n  \"delivery_date\": \"2026-12-04\"\n}"
+  },
+  {
+   "task": "instructions",
+   "pass": true,
+   "note": "- Brewed leaves steep in hot water.   | - Offers calming effects naturally.   | - Variety of flavors and aromas.",
+   "tokens": 26,
+   "seconds": 0.5,
+   "answer": "- Brewed leaves steep in hot water.  \n- Offers calming effects naturally.  \n- Variety of flavors and aromas."
+  },
+  {
+   "task": "summary",
+   "pass": false,
+   "note": "33 words: The boiler runs between 06:00 and 23:00 when living room or bedroom radiators call for heat, with ha",
+   "tokens": 54,
+   "seconds": 1.0,
+   "answer": "The boiler runs between 06:00 and 23:00 when living room or bedroom radiators call for heat, with hallway and kitchen valves active if their rooms drop below 14\u00b0C, and bedroom floor is 16\u00b0C."
+  },
+  {
+   "task": "knowledge",
+   "pass": true,
+   "note": "1) The chemical symbol for tungsten is W. 2) The novel Middlemarch was written by George Eliot.",
+   "tokens": 27,
+   "seconds": 0.5,
+   "answer": "1) The chemical symbol for tungsten is W. 2) The novel Middlemarch was written by George Eliot."
+  },
+  {
+   "task": "needle_3k",
+   "pass": true,
+   "note": "7391-QX",
+   "tokens": 7,
+   "seconds": 1.0,
+   "answer": "7391-QX"
+  },
+  {
+   "task": "table_sort",
+   "pass": false,
+   "note": "['brackets', 'screws', 'shelf', 'lamp']",
+   "tokens": 58,
+   "seconds": 1.1,
+   "answer": "| Item     | Price GBP |\n|----------|-----------|\n| brackets | 7.75      |\n| screws   | 3.20      |\n| shelf    | 18.50     |\n| lamp     | 24.00     |"
+  }
+ ]
+}

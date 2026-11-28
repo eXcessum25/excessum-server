@@ -1,0 +1,87 @@
+{
+ "model": "strata",
+ "score": 9,
+ "of": 10,
+ "results": [
+  {
+   "task": "logic",
+   "pass": false,
+   "note": "Alice",
+   "tokens": 2,
+   "seconds": 4.5,
+   "answer": "Alice"
+  },
+  {
+   "task": "arithmetic",
+   "pass": true,
+   "note": "11:57",
+   "tokens": 367,
+   "seconds": 20.6,
+   "answer": "To determine the arrival time, we need to calculate the total duration of the trip, which includes both the travel time and the stop time.\n\n**Step 1: Calculate the travel time**\nThe distance is 210 km and the speed is 84 km/h.\n$$ \\text{Travel Time} = \\frac{\\text{Distance}}{\\text{Speed}} = \\frac{210}{84} \\text{ hours} $$\n\nSimplifying the fraction:\n$$ \\frac{210}{84} = \\frac{10}{4} = 2.5 \\text{ hours} $$\n\n2.5 hours is equal to 2 hours and 30 minutes.\n\n**Step 2: Add the stop time**\nThe train makes one 12-minute stop.\n$$ \\text{Total Duration} = 2 \\text{ hours } 30 \\text{ minutes} + 12 \\text{ minute"
+  },
+  {
+   "task": "code_parse",
+   "pass": true,
+   "note": "",
+   "tokens": 165,
+   "seconds": 13.1,
+   "answer": "```python\ndef parse_duration(s):\n    total = 0\n    i = 0\n    while i < len(s):\n        num = 0\n        while i < len(s) and s[i].isdigit():\n            num = num * 10 + int(s[i])\n            i += 1\n        if i < len(s):\n            unit = s[i]\n            if unit == 'd':\n                total += num * 86400\n            elif unit == 'h':\n                total += num * 3600\n            elif unit == 'm':\n                total += num * 60\n            elif unit == 's':\n                total += num\n            i += 1\n    return total\n```"
+  },
+  {
+   "task": "code_fix",
+   "pass": true,
+   "note": "",
+   "tokens": 94,
+   "seconds": 10.3,
+   "answer": "```python\ndef bsearch(a, x):\n    lo, hi = 0, len(a) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if a[mid] == x:\n            return mid\n        if a[mid] < x:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n```"
+  },
+  {
+   "task": "json_extract",
+   "pass": true,
+   "note": "{'customer': 'Priya Nair', 'items': [{'name': 'oak shelf brackets', 'qty': 3}, {'name': 'brass screw",
+   "tokens": 111,
+   "seconds": 15.0,
+   "answer": "```json\n{\n  \"customer\": \"Priya Nair\",\n  \"items\": [\n    {\n      \"name\": \"oak shelf brackets\",\n      \"qty\": 3\n    },\n    {\n      \"name\": \"brass screws (box)\",\n      \"qty\": 12\n    }\n  ],\n  \"total_gbp\": 45.50,\n  \"delivery_date\": \"2026-12-04\"\n}\n```"
+  },
+  {
+   "task": "instructions",
+   "pass": true,
+   "note": "- Tea is a popular drink worldwide. | - It comes from leaves of plants. | - Many people enjoy its flavor.",
+   "tokens": 26,
+   "seconds": 8.1,
+   "answer": "- Tea is a popular drink worldwide.\n- It comes from leaves of plants.\n- Many people enjoy its flavor."
+  },
+  {
+   "task": "summary",
+   "pass": true,
+   "note": "17 words: The boiler activates between 06:00 and 23:00, with hallway and kitchen valves requiring temperatures",
+   "tokens": 32,
+   "seconds": 8.4,
+   "answer": "The boiler activates between 06:00 and 23:00, with hallway and kitchen valves requiring temperatures below 14 degrees."
+  },
+  {
+   "task": "knowledge",
+   "pass": true,
+   "note": "The chemical symbol for tungsten is W, and the novel Middlemarch was written by George Eliot.",
+   "tokens": 23,
+   "seconds": 5.5,
+   "answer": "The chemical symbol for tungsten is W, and the novel Middlemarch was written by George Eliot."
+  },
+  {
+   "task": "needle_3k",
+   "pass": true,
+   "note": "7391-QX",
+   "tokens": 7,
+   "seconds": 26.6,
+   "answer": "7391-QX"
+  },
+  {
+   "task": "table_sort",
+   "pass": true,
+   "note": "['screws', 'brackets', 'shelf', 'lamp']",
+   "tokens": 57,
+   "seconds": 10.6,
+   "answer": "| Item | Price GBP |\n| :--- | :--- |\n| screws | 3.20 |\n| brackets | 7.75 |\n| shelf | 18.50 |\n| lamp | 24.00 |"
+  }
+ ]
+}

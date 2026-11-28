@@ -39,6 +39,34 @@ Strata's own pick for this machine (32 GB RAM + 12 GB VRAM = 44 GB, 5 GB reserve
 - Takeaway so far: a ~180B-parameter-class model (2-bit) runs at roughly 30-40 tok/s on a 12 GB card, close to the speed of
   Ollama's 30B MoE (43 tok/s), but it needs ~66 GB of disk and most of the 32 GB RAM.
 
+## Answer-quality comparison (2026-11-28)
+Harness: [bench/compare.py](bench/compare.py), ten tasks with automatic checks (logic puzzle, arithmetic, two coding tasks run
+against tests, JSON extraction, strict instruction following, one-sentence summary, two facts, a code hidden in ~3,000 words,
+table sort), temperature 0, one run each. Raw answers: `bench/results-*.json`.
+
+| Model | Score | Failed | Total time | Tokens generated |
+|---|---|---|---|---|
+| Strata, Qwen3.8-Flash-Next Q2_0 (thinking off) | **9/10** | logic | 123 s | 884 |
+| Ollama qwen3:30b (thinking on) | **10/10** | none | 374 s | 9,226 |
+| Ollama qwen3:8b (thinking off) | **7/10** | code_parse, summary (33 words, limit 25), table_sort | 28 s | 775 |
+
+Read it carefully:
+- **Ten easy-to-moderate tasks, one run each.** It separates "clearly broken" from "fine"; it cannot rank 9 vs 10. Do not
+  conclude the 30B is better than Strata from one task.
+- **Thinking changes everything.** `qwen3:30b` is a thinking model and **ignores `think:false`** (the reasoning leaks into the
+  answer). My first run capped tokens, so it "scored" 1/10: a harness error, not the model. With thinking on it needed
+  ~1,000 tokens per task and got 10/10 — but 374 s in total, three times Strata's time, because it thinks.
+- **Strata ran with thinking off** and its only miss was the logic puzzle: it answered "Alice" instantly (2 tokens, no
+  reasoning). Its thinking mode was not tested; it may well pass that with it on.
+- **Checker bug found along the way:** the logic check demanded the answer *start* with the name, which wrongly failed the
+  30B's correct "...so he must own the dog. **Bob**". I fixed the check and re-scored that one saved answer (30B: 9 → 10).
+  Strata's and the 8B's logic results were unaffected (a bare wrong/right name).
+- **Latency, not just tokens/s:** Strata's 3K-token needle task took 26.6 s (prompt processing of a long input is its slow
+  spot: ~100 tok/s read in the log); the 8B did it in 1 s.
+- **Takeaway:** all three are usable for everyday tasks. The 8B is the fast helper (and fails some format-strict tasks), the
+  30B thinking model is accurate but slow, and Strata gets near-top accuracy from a far larger model at 30-40 tok/s
+  without needing to think. Next useful tests: Strata with thinking on, harder/longer tasks, a dense 30B.
+
 ## RAM question (should we buy 2 × 32 GB?)
 - Board supports up to 128 GB; four slots now full of 8 GB sticks. Replace them with one matched 2-stick kit (mixing is
   not advised; two sticks run faster and more reliably than four on AM4).
@@ -47,4 +75,4 @@ Strata's own pick for this machine (32 GB RAM + 12 GB VRAM = 44 GB, 5 GB reserve
 - Cheap related tweak: enable XMP (RAM runs at 2667 MHz).
 
 ## Open
-- Longer Strata tests and answer quality across models; a dense ~30B for the worst case; wake→run→sleep helper ("play mode").
+- Strata with thinking on; harder tasks; a dense ~30B for the worst case; wake→run→sleep helper ("play mode").

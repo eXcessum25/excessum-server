@@ -1,0 +1,87 @@
+{
+ "model": "qwen3_30b-think",
+ "score": 10,
+ "of": 10,
+ "results": [
+  {
+   "task": "logic",
+   "pass": true,
+   "note": "rescored after checker fix: **Bob**",
+   "tokens": 357,
+   "seconds": 44.9,
+   "answer": "Carol owns the fish, so the remaining pets are cat and dog for Alice and Bob. Alice does not own the dog, so she must own the cat. Bob does not own the cat, so he must own the dog.\n\n**Bob**"
+  },
+  {
+   "task": "arithmetic",
+   "pass": true,
+   "note": "$$",
+   "tokens": 1303,
+   "seconds": 47.9,
+   "answer": "To determine the arrival time of the train, we begin by calculating the **travel time** (excluding the stop), then add the **stop duration**, and finally compute the **total elapsed time** from the departure time.\n\n---\n\n### Step 1: Calculate Travel Time\n\nThe train must cover **210 km** at a constant speed of **84 km/h**.\n\n$$\n\\text{Time} = \\frac{\\text{Distance}}{\\text{Speed}} = \\frac{210}{84} = 2.5 \\text{ hours}\n$$\n\nConvert 2.5 hours into minutes:\n\n$$\n2.5 \\times 60 = 150 \\text{ minutes}\n$$\n\nSo, the **moving time** is **2 hours and 30 minutes**.\n\n---\n\n### Step 2: Add Stop Duration\n\nThe train mak"
+  },
+  {
+   "task": "code_parse",
+   "pass": true,
+   "note": "",
+   "tokens": 1802,
+   "seconds": 66.6,
+   "answer": "def parse_duration(s):\n    factors = {'d': 86400, 'h': 3600, 'm': 60, 's': 1}\n    total = 0\n    current = ''\n    for char in s:\n        if char.isdigit():\n            current += char\n        else:\n            num = int(current) if current else 0\n            total += num * factors[char]\n            current = ''\n    return total"
+  },
+  {
+   "task": "code_fix",
+   "pass": true,
+   "note": "",
+   "tokens": 1770,
+   "seconds": 65.3,
+   "answer": "```python\ndef bsearch(a, x):\n    lo, hi = 0, len(a) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if a[mid] == x:\n            return mid\n        if a[mid] < x:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n```"
+  },
+  {
+   "task": "json_extract",
+   "pass": true,
+   "note": "{'customer': 'Priya Nair', 'items': [{'name': 'oak shelf brackets', 'qty': 3}, {'name': 'brass screw",
+   "tokens": 1929,
+   "seconds": 70.9,
+   "answer": "{\"customer\":\"Priya Nair\",\"items\":[{\"name\":\"oak shelf brackets\",\"qty\":3},{\"name\":\"brass screws (box)\",\"qty\":12}],\"total_gbp\":45.5,\"delivery_date\":\"2026-12-04\"}"
+  },
+  {
+   "task": "instructions",
+   "pass": true,
+   "note": "- Brewed from dried tea leaves | - Popular drink across many cultures | - Contains antioxidants for wellness",
+   "tokens": 672,
+   "seconds": 24.6,
+   "answer": "- Brewed from dried tea leaves\n- Popular drink across many cultures\n- Contains antioxidants for wellness"
+  },
+  {
+   "task": "summary",
+   "pass": true,
+   "note": "17 words: Boiler runs 06:00-23:00 for living/bedroom calls; hallway/kitchen only <14\u00b0C; night: applicable floo",
+   "tokens": 393,
+   "seconds": 14.5,
+   "answer": "Boiler runs 06:00-23:00 for living/bedroom calls; hallway/kitchen only <14\u00b0C; night: applicable floors, bedroom at 16\u00b0C. (22 words)"
+  },
+  {
+   "task": "knowledge",
+   "pass": true,
+   "note": "W, George Eliot",
+   "tokens": 317,
+   "seconds": 11.8,
+   "answer": "W, George Eliot"
+  },
+  {
+   "task": "needle_3k",
+   "pass": true,
+   "note": "7391-QX",
+   "tokens": 327,
+   "seconds": 14.8,
+   "answer": "7391-QX"
+  },
+  {
+   "task": "table_sort",
+   "pass": true,
+   "note": "['screws', 'brackets', 'shelf', 'lamp']",
+   "tokens": 356,
+   "seconds": 13.1,
+   "answer": "| Item     | Price GBP |\n|----------|-----------|\n| screws   | 3.20      |\n| brackets | 7.75      |\n| shelf    | 18.50     |\n| lamp     | 24.00     |"
+  }
+ ]
+}
