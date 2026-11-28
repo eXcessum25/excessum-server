@@ -62,4 +62,5 @@ is paid and not needed). Moonlight on the laptop (`ubuntu-bootstrap/laptop-insta
   script was read before running; it verifies a SHA-256 checksum and a signature. Full path to the CLI:
   `C:\Users\newte\AppData\Local\Strata\terminal\current\bin\strata.cmd` (call it with `cmd /c`; PATH is only updated for
   new interactive sessions). API (OpenAI/Anthropic compatible) on `127.0.0.1:8080`.
+- Strata also runs as a SYSTEM scheduled task, **StrataServe** ([scripts/strata-serve-task.ps1](scripts/strata-serve-task.ps1)), because `strata launch --no-tui` from an SSH session dies with the session. Log: `C:\ProgramData\strata-serve.log`; API `127.0.0.1:8080`.
 - Only one of Ollama/Strata should hold the GPU at a time (12 GB): stop OllamaServe before launching Strata.
