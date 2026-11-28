@@ -10,12 +10,14 @@ second (tok/s) unless stated. Speed is not quality: judge answers separately.
 |---|---|---|---|---|---|
 | qwen3:8b | 5.2 GB | all 5.2 GB in VRAM | **76** (76.2 / 76.0 / 75.8) | ~1,900 | ~33 s |
 | qwen3:30b (MoE, ~3B active) | 18 GB | 9.7 GB VRAM + ~8 GB system RAM | **43** (43.0 / 42.9 / 43.0) | ~640 | ~35 s |
+| qwen3:32b (**dense**) | 20 GB | 9.7 GB VRAM + ~10 GB system RAM | **2.1** (2.1 / 2.1 / 2.1) | ~57 | ~35 s |
 
 Notes
 - A cold first request on qwen3:8b gave 5.3 tok/s (model load plus GPU wake-up) — not representative.
 - The 30B is a mixture-of-experts model: only a few billion parameters work per token, so the part in RAM costs little.
   A dense 30B would be much slower; this is not "any 30B runs at 43".
-- Not tested yet: anything that spills past ~20 GB, dense models at 30B+, answer quality.
+- **Dense vs MoE is the whole story:** the dense 32B runs at 2.1 tok/s, 20x slower than the 30B MoE, with about the same share in system RAM. Every token must read all ~10 GB held in RAM, so speed is bound by RAM bandwidth (4 x 8 GB DDR4-2667 gives roughly 40 GB/s at best), and prompt processing collapses too (57 tok/s). Dense models that do not fit in 12 GB are not practical on this box. I did not run the ten-task comparison on it (about an hour at that speed).
+- Not tested yet: anything that spills past ~20 GB, answer quality of the dense 32B.
 
 ## Strata 0.2.23
 Model: Qwen3.8-Flash-Next **Q2_0** (66 GB on disk; ~37.6 GB of RAM+VRAM for the hot parts), context 32K, vision off,
@@ -70,8 +72,10 @@ Read it carefully:
 ## RAM question (should we buy 2 × 32 GB?)
 - Board supports up to 128 GB; four slots now full of 8 GB sticks. Replace them with one matched 2-stick kit (mixing is
   not advised; two sticks run faster and more reliably than four on AM4).
-- More RAM raises what fits, not the speed of the offloaded part (that is bound by memory bandwidth). Decide after the
-  Strata and large-model tests.
+- More RAM raises what fits, not the speed of the offloaded part: the dense 32B test (2.1 tok/s) shows that part is bound by memory
+  *bandwidth*, not capacity. Moving to 2 x 32 GB would help only models too big for 32 GB (MoE models in the 40-80 GB range) and
+  would not speed anything up. **Verdict so far: not worth buying for speed.** XMP (DDR4-3200+) is the free first step: it raises bandwidth
+  roughly 20% for the offloaded part.
 - Cheap related tweak: enable XMP (RAM runs at 2667 MHz).
 
 ## Open
