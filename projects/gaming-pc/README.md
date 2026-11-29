@@ -46,6 +46,21 @@ Lessons: several earlier "no wake" tests ran while the PC was not really in slee
 check that the PC is genuinely asleep (Sunshine port closed) and wait up to ~3 min before concluding. Sleep it unlocked:
 Settings → Accounts → Sign-in options → require sign-in *Never* (Sunshine streams badly to a locked PC).
 
+## Controller dead in Big Picture until you click the PC (fix attempt, 2026-11-29)
+Symptom: Moonlight (laptop) wakes the PC and starts "Steam Big Picture"; the picture is fine but the controller does nothing
+until someone clicks the Steam window with a mouse on the PC. Cause (matches many Moonlight reports): Steam only reads the pad while
+its window is the Windows foreground window, and Sunshine's detached `steam://open/bigpicture` launch does not guarantee that.
+Fix: [scripts/sunshine-focus-launcher.ps1](scripts/sunshine-focus-launcher.ps1) is a Sunshine prep-cmd "do" entry on the
+*Steam Big Picture* app (apps.json, backup `apps.json.bak-hermes-20261129` next to it); it starts
+[scripts/sunshine-focus-steam.ps1](scripts/sunshine-focus-steam.ps1) detached, which waits for the "Steam Big Picture Mode"
+window and forces it to the foreground (Alt tap + AttachThreadInput + SetForegroundWindow; stops after success or 5 tries, so it
+never fights a game for focus). Files on the PC: `C:\Users\newte\sunshine-scripts\`, log `focus.log` there. The detached helper
+is deliberate: Sunshine waits for prep commands (the window does not exist yet) and, if the app command itself lived >5 s, would treat
+it as the app and end the stream when it exited. Prep commands run in the user's session (Sunshine runs in session 1), which a
+plain SSH session cannot reach: test the helper with a scheduled task using `New-ScheduledTaskPrincipal -LogonType Interactive`.
+Sunshine was restarted after editing apps.json (not known whether it re-reads the file by itself). Status: helper verified on the
+PC (found and focused the window); **the real wake-and-stream test is still to do**.
+
 ## Game streaming
 Sunshine on the PC (web UI `https://localhost:47990`), ViGEmBus 1.22.0 + Xbox 360 pad (the LizardByte virtual HID driver
 is paid and not needed). Moonlight on the laptop (`ubuntu-bootstrap/laptop-install`) is paired; apps: *Desktop*,
