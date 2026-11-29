@@ -1,0 +1,11 @@
+[Unit]
+Description=Keep Steam in Big Picture mode (restore it if the desktop client appears)
+After=graphical.target
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/bin/steam-bpm-guard
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

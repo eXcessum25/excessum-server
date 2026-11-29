@@ -48,6 +48,12 @@ install -m 644 "$F/tv-game-inhibit.service" /etc/systemd/system/tv-game-inhibit.
 systemctl daemon-reload
 systemctl enable --now tv-game-inhibit.service >/dev/null 2>&1 || true
 
+log "Steam must stay in Big Picture: steam-bigpicture-guard restores it if the desktop client appears"
+install -m 755 "$F/steam-bpm-guard" /usr/local/bin/steam-bpm-guard
+install -m 644 "$F/steam-bigpicture-guard.service" /etc/systemd/system/steam-bigpicture-guard.service
+systemctl daemon-reload
+systemctl enable --now steam-bigpicture-guard.service >/dev/null 2>&1 || true
+
 log "Hide junk apps from the Bigscreen home screen"
 python3 "$F/hide-junk-apps.py"
 
