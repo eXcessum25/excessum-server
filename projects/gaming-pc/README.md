@@ -59,7 +59,16 @@ is deliberate: Sunshine waits for prep commands (the window does not exist yet) 
 it as the app and end the stream when it exited. Prep commands run in the user's session (Sunshine runs in session 1), which a
 plain SSH session cannot reach: test the helper with a scheduled task using `New-ScheduledTaskPrincipal -LogonType Interactive`.
 Sunshine was restarted after editing apps.json (not known whether it re-reads the file by itself). Status: helper verified on the
-PC (found and focused the window); **the real wake-and-stream test is still to do**.
+PC (found and focused the window).
+
+**Result of the real test (2026-11-29 09:57):** Steam closed (`steam.exe -shutdown`, exits cleanly in <40 s), PC put to sleep
+(`[System.Windows.Forms.Application]::SetSuspendState('Suspend',$false,$false)`; the `rundll32 powrprof.dll,SetSuspendState`
+shortcut hibernates when hibernation is on), woken and Big Picture started from Moonlight on the laptop: **the controller
+worked without any click on the PC.** Caveat: `focus.log` shows the helper ran from Sunshine (prep-cmd and the Sunshine restart
+work: window found after 3.6 s) but **Big Picture was already the foreground window, so the helper did nothing that time.**
+So the click-first failure is intermittent, and this run does not prove the helper fixed it; it is cheap insurance. Next time the
+controller fails, read `focus.log`: "focus attempt 1 ... = True" without "already the foreground window" means it took focus
+and saved the day; "gave up after 5 attempts" means focus is not the cause.
 
 ## Game streaming
 Sunshine on the PC (web UI `https://localhost:47990`), ViGEmBus 1.22.0 + Xbox 360 pad (the LizardByte virtual HID driver
