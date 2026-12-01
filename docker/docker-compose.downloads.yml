@@ -97,6 +97,28 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # Ebook manager (Readarr replacement), added 2026-12-01. Not behind gluetun: it only talks to Prowlarr/qBittorrent
+  # (reached by name on the vpn network, via the ports gluetun publishes) and to public metadata APIs.
+  # /downloads is mounted exactly like qBittorrent's, so no path remap is needed.
+  bindery:
+    image: ghcr.io/vavallee/bindery:latest
+    container_name: bindery
+    user: ${PUID}:${PGID}
+    networks:
+      - vpn
+    ports:
+      - "${BINDERY_PORT}:8787"
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG_ROOT}/bindery:/config
+      - ${BOOKS_DIR}:/books
+      - ${QBIT_DOWNLOADS_DIR}:/downloads
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    restart: unless-stopped
+
   recyclarr:
     image: ghcr.io/recyclarr/recyclarr:7
     container_name: recyclarr
