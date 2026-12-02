@@ -15,7 +15,6 @@
 --   playlist_url  M3U URL (default: Tuliprox "jellyfin" user, Sport + TV groups)
 --   tabs          comma-separated group names to show, in order (default: every group in playlist order)
 --   all_tab       yes/no, add a final "All" tab (default yes)
---   refresh_secs  re-download the playlist when the menu opens and it is older than this (default 300)
 --
 -- Pure functions (parse_m3u, build_tabs, sort_key) are returned as a table when this file is loaded
 -- outside mpv (global `mp` is nil), so they can be unit-tested with plain lua/luajit.
@@ -102,7 +101,6 @@ local opts = {
   playlist_url = "http://192.168.1.211:8901/get.php?username=jellyfin&password=jellyfin&type=m3u_plus&output=ts",
   tabs = "",
   all_tab = true,
-  refresh_secs = 300,
 }
 options.read_options(opts, "tv-channels")
 
@@ -112,7 +110,7 @@ local CACHE = STATE_DIR .. "/playlist.m3u"
 local LAST = STATE_DIR .. "/last"
 
 local tabs, cur_tab, sel, top = {}, 1, {}, {}
-local menu_open, playing, loaded_at = false, nil, 0
+local menu_open, playing = false, nil
 local ov = mp.create_osd_overlay("ass-events")
 local banner = mp.create_osd_overlay("ass-events")
 local banner_timer, note_timer = nil, nil
@@ -152,7 +150,6 @@ local function load_channels()
   if #chans == 0 then return false end
   tabs = M.build_tabs(chans, opts.tabs, opts.all_tab)
   if #tabs == 0 then return false end
-  loaded_at = os.time()
   if cur_tab > #tabs then cur_tab = 1 end
   log(string.format("%d channels in %d tabs (from %s)", #chans, #tabs, src))
   return true
@@ -245,7 +242,6 @@ local function open_menu()
     show_banner({ name = "No channel list" }, "Tuliprox not reachable and no cached playlist")
     return
   end
-  if os.time() - loaded_at > opts.refresh_secs then load_channels() end
   if playing then
     local i = find_in_tab(playing.url)
     if i then sel[cur_tab] = i end
