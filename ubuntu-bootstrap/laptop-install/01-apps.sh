@@ -34,6 +34,7 @@ log "Launcher overrides (in /usr/local/share so package updates don't clobber th
 install -d /usr/local/share/applications
 install -m 644 "$F/applications/org.jellyfin.JellyfinDesktop.desktop" /usr/local/share/applications/
 install -m 644 "$F/applications/rocks.shy.VacuumTube.desktop" /usr/local/share/applications/
+bash "$F/tv-channels/install.sh"   # Live TV (mpv + channel menu for Tuliprox)
 sed 's#^Exec=/usr/bin/steam %U#Exec=/usr/bin/steam -gamepadui %U#' /usr/share/applications/steam.desktop > /usr/local/share/applications/steam.desktop
 
 log "RetroArch config for the tv user: combos without Start (Bigscreen owns Start/Guide): menu L2+R2, quit L3+R3"

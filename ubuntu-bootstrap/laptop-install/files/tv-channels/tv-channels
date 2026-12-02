@@ -1,0 +1,11 @@
+#!/bin/bash
+# Live TV from Tuliprox: mpv with the tv-channels.lua menu (B opens the list, A plays, Back quits).
+# --no-config keeps the user's mpv.conf out of it; default key bindings are off so only the script reacts.
+# Home (Guide) is left unbound on purpose so Plasma Bigscreen's own Home overlay opens.
+exec mpv --no-config --idle=yes --force-window=yes --fs --osc=no --osd-level=0 \
+  --input-default-bindings=no --input-vo-keyboard=yes --input-gamepad=yes \
+  --script=/usr/local/share/tv-channels/tv-channels.lua \
+  --wayland-app-id=tv-channels --title="Live TV" --audio-display=no \
+  --hwdec=auto-copy --cache=yes --demuxer-max-bytes=100MiB --demuxer-readahead-secs=20 \
+  --network-timeout=15 --stream-lavf-o=reconnect=1,reconnect_streamed=1,reconnect_delay_max=5 \
+  "$@"

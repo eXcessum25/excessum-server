@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=Live TV
+Comment=Tuliprox live channels in mpv (B = channel list)
+Exec=/usr/local/bin/tv-channels
+Icon=video-television
+Terminal=false
+Type=Application
+StartupWMClass=tv-channels
+Categories=AudioVideo;Video;Player;TV;
