@@ -302,8 +302,32 @@ bind({ "GAMEPAD_ACTION_DOWN", "ENTER" }, "select", function()
 end)
 bind({ "GAMEPAD_DPAD_UP", "UP" }, "up", function() if menu_open then move(-1) else zap(-1) end end, true)
 bind({ "GAMEPAD_DPAD_DOWN", "DOWN" }, "down", function() if menu_open then move(1) else zap(1) end end, true)
-bind({ "GAMEPAD_LEFT_STICK_UP" }, "stickup", function() if menu_open then move(-1) end end, true)
-bind({ "GAMEPAD_LEFT_STICK_DOWN" }, "stickdown", function() if menu_open then move(1) end end, true)
+-- Analog stick: mpv sends a key event on every poll while the stick is past its threshold (dozens per
+-- second), so a held or lightly pushed stick used to jump ~10 rows. Debounce: a fresh push (no event for
+-- STICK_GAP seconds) acts once at once; if it is held, repeat only after STICK_DELAY, then every STICK_RATE.
+local STICK_GAP, STICK_DELAY = 0.25, 0.45
+local stick = {}
+local function stick_bind(key, rate, fn)
+  local st = { last_evt = -10, hold_start = 0, last_fire = -10 }
+  stick[key] = st
+  mp.add_forced_key_binding(key, "stick_" .. key, function()
+    if not menu_open then return end
+    local now = mp.get_time()
+    local fresh = (now - st.last_evt) > STICK_GAP
+    st.last_evt = now
+    if fresh then
+      st.hold_start, st.last_fire = now, now
+      fn()
+    elseif (now - st.hold_start) > STICK_DELAY and (now - st.last_fire) >= rate then
+      st.last_fire = now
+      fn()
+    end
+  end)
+end
+stick_bind("GAMEPAD_LEFT_STICK_UP", 0.14, function() move(-1) end)
+stick_bind("GAMEPAD_LEFT_STICK_DOWN", 0.14, function() move(1) end)
+stick_bind("GAMEPAD_LEFT_STICK_LEFT", 0.45, function() switch_tab(-1) end)
+stick_bind("GAMEPAD_LEFT_STICK_RIGHT", 0.45, function() switch_tab(1) end)
 bind({ "GAMEPAD_DPAD_LEFT", "LEFT" }, "left", function() if menu_open then switch_tab(-1) end end)
 bind({ "GAMEPAD_DPAD_RIGHT", "RIGHT" }, "right", function() if menu_open then switch_tab(1) end end)
 bind({ "GAMEPAD_LEFT_SHOULDER", "PGUP" }, "pgup", function() if menu_open then move(-ROWS) end end, true)

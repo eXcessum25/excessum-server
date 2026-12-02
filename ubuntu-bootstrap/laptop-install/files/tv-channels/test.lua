@@ -26,6 +26,7 @@ print("first 8 of All: ")
 for i = 1, 8 do print("   " .. tabs[#tabs].channels[i].name) end
 
 -- 2. the mpv side, with a mock `mp`
+NOW = 100
 local keys, played, timeouts, events = {}, {}, {}, {}
 local overlays = {}
 local function make_overlay()
@@ -44,6 +45,7 @@ mp = {
   end,
   commandv = function(...) local a = { ... }; played[#played + 1] = a end,
   set_property = function() end,
+  get_time = function() return NOW end,
   add_forced_key_binding = function(k, name, fn) keys[k] = keys[k] or {}; table.insert(keys[k], fn) end,
   add_timeout = function(_, fn) timeouts[#timeouts + 1] = fn; return { kill = function() end } end,
   register_event = function(name, fn) events[name] = fn end,
@@ -72,5 +74,29 @@ check(overlays[1].removed == true, "B closes the menu")
 check(keys["GAMEPAD_MENU"] == nil, "Guide/Home button (GAMEPAD_MENU) is not bound")
 for i = 1, 400 do press("GAMEPAD_ACTION_RIGHT"); press("GAMEPAD_DPAD_DOWN"); press("GAMEPAD_DPAD_RIGHT"); press("GAMEPAD_ACTION_RIGHT") end
 check(true, "400 open/move/tab/close cycles did not error")
+-- analog stick debounce
+local function sel_marker() return overlays[1].data end
+press("GAMEPAD_ACTION_RIGHT")                                   -- open menu
+local function count_moves(key, events_per_sec, seconds)
+  local before = overlays[1].data; local moves = 0; local last = before
+  for i = 0, events_per_sec * seconds do
+    NOW = NOW + 1 / events_per_sec
+    press(key)
+    if overlays[1].data ~= last then moves = moves + 1; last = overlays[1].data end
+  end
+  return moves
+end
+NOW = NOW + 5
+local m1 = count_moves("GAMEPAD_LEFT_STICK_DOWN", 60, 0.2)      -- brief push, 60 events/s
+check(m1 == 1, "stick: a brief push moves exactly one row (moved " .. m1 .. ")")
+NOW = NOW + 5
+local m2 = count_moves("GAMEPAD_LEFT_STICK_DOWN", 60, 2.0)      -- held 2 s
+check(m2 >= 8 and m2 <= 16, "stick: holding 2 s scrolls at a sane rate (moved " .. m2 .. ")")
+NOW = NOW + 5
+local m3 = count_moves("GAMEPAD_LEFT_STICK_RIGHT", 60, 0.2)
+check(m3 == 1, "stick: right switches tab once (moved " .. m3 .. ")")
+NOW = NOW + 5
+local m4 = count_moves("GAMEPAD_LEFT_STICK_LEFT", 60, 0.2)
+check(m4 == 1, "stick: left switches tab once (moved " .. m4 .. ")")
 print(fails == 0 and "ALL OK" or (fails .. " FAILED"))
 os.exit(fails == 0 and 0 or 1)
