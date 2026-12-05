@@ -23,6 +23,46 @@ services:
       retries: 5
     restart: unless-stopped
 
+  # MyAnonamouse (MAM) dynamic seedbox IP updater, added 2026-12-05.
+  #
+  # Why: MAM ties your login session to the IP it was created for. We browse MAM from home but download
+  # through gluetun/NordVPN, so MAM must be told "this session's torrent traffic comes from the VPN IP".
+  # Gluetun can change IP whenever it reconnects, so something has to keep telling MAM.
+  #
+  # How (read the 100-line wrapper script: https://github.com/myanonamouse/seedboxapi/blob/main/wrapper.sh):
+  #   - Runs INSIDE gluetun's network (network_mode below), so it sees exactly the IP qBittorrent/Prowlarr use.
+  #   - Every `interval` MINUTES (min 1) it asks https://ip4.me/api/ "what is my IP?" and compares a hash of the
+  #     answer with the last one it saw. Only if it CHANGED does it call MAM's dynamicSeedbox.php (the only
+  #     MAM endpoint it talks to). It also makes one call at container start to prove the session works.
+  #     MAM allows an update at most about once an hour; "Last change too recent" is handled (it just waits).
+  #   - MAM rotates the session cookie on every call. The wrapper saves the live one in /config/MAM.cookies, so
+  #     MAM_ID below is only the BOOTSTRAP value for the first start. After that the cookie file wins.
+  #     To change/replace the session: delete ./config/seedboxapi/MAM.cookies, set a new MAM_ID, recreate.
+  #
+  # One-time setup (do this yourself in the MAM web UI; don't hand the cookie to any AI tool, see MAM rule 1.7):
+  #   1. MAM > Preferences > Security > create a session for the VPN's current public IP (IP box), then tick
+  #      "Allow session to set dynamic seedbox IP". Copy the mam_id value.
+  #   2. Put it in docker/.env.secrets as MAM_ID=... (see .env.secrets.example), then `./run.sh`.
+  #   3. Check it started: `docker compose ... logs seedboxapi` should say "Session is valid".
+  #   Use a SEPARATE session (its own mam_id) for Prowlarr's MAM indexer: sharing one invalidates both.
+  #
+  # Do NOT add DEBUG=1: the script then runs with `set -x` and prints your mam_id cookie into the logs.
+  # If the session is ever rejected the wrapper exits and Docker restarts it (about once a minute at worst).
+  seedboxapi:
+    image: myanonamouse/seedboxapi:latest
+    container_name: seedboxapi
+    user: ${PUID}:${PGID}
+    network_mode: "service:gluetun"
+    environment:
+      - mam_id=${MAM_ID:-}
+      - interval=1
+    volumes:
+      - ${CONFIG_ROOT}/seedboxapi:/config
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    restart: unless-stopped
+
   qbit-force-seed:
     build: ../projects/qbit-force-seed
     container_name: qbit-force-seed
