@@ -155,10 +155,14 @@ services:
       - PUID=${PUID}
       - PGID=${PGID}
       - TZ=${TZ}
+      # Declarative settings (tracked in git): import rule for /library, transcription on the gaming PC. Storyteller
+      # says settings in this file override the database and CANNOT be changed in its UI; edit the file and recreate.
+      - STORYTELLER_CONFIG=/config/storyteller.json
     secrets:
       - storyteller_secret_key
     volumes:
       - ${CONFIG_ROOT}/storyteller:/data
+      - ./storyteller.config.json:/config/storyteller.json:ro
       - ${BOOKS_DIR}:/library:ro
     mem_limit: 4g
     cpus: 2
