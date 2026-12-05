@@ -138,10 +138,13 @@ services:
   # PC; pick the `whisper-server` engine in Storyteller's settings and give it http://<pc>:8080 ...). Until that is
   # set up, the default CPU engine works but is slow.
   #
-  # Library: the Bindery library is mounted READ-ONLY at /library. Storyteller pairs an .epub and an audiobook that
-  # sit in the same folder (Bindery's "Author/Title (Year)/" layout does that). Its docs say imports from a watched
-  # folder keep the originals in place but WRITE metadata changes into those files, so rw would let it modify files
-  # Bindery tracks; ro is the safe trial. If it refuses to import from a read-only folder, revisit (README).
+  # Library: the Bindery library is mounted READ-WRITE at /library. A first trial with :ro failed at the very last
+  # step (2026-12-05, The Dry): the alignment finished, then Storyteller tried to copy the finished readaloud EPUB
+  # into the book's own folder (/library/Author/Title (Year)/Title (readaloud).epub) and got EROFS. In "reference"
+  # import mode it writes next to the source files, so it needs write access to them. Its docs also say metadata
+  # edits made in its UI are written into those files. Storyteller pairs an .epub and an audiobook that sit in the
+  # same folder (Bindery's "Author/Title (Year)/" layout does that). Watch what Bindery does with the extra
+  # "(readaloud).epub" in a library scan (README).
   # Aligned books and everything it generates live in /data (config/storyteller, gitignored; budget ~1 GB per book).
   # The auth secret is a file (config/storyteller/secret_key, generated once, gitignored), not an env var.
   storyteller:
@@ -163,7 +166,7 @@ services:
     volumes:
       - ${CONFIG_ROOT}/storyteller:/data
       - ./storyteller.config.json:/config/storyteller.json:ro
-      - ${BOOKS_DIR}:/library:ro
+      - ${BOOKS_DIR}:/library
     mem_limit: 4g
     cpus: 2
     restart: unless-stopped
