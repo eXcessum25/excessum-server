@@ -1,0 +1,71 @@
+# Books stack: Bindery + MyAnonamouse (MAM)
+
+Set up 2026-12-01 .. 2026-12-05. Ebooks and audiobooks, searched **manually only**, from one private tracker (MAM).
+
+## Pieces
+
+| Piece | Where | Notes |
+|-------|-------|-------|
+| Bindery (Go, Readarr replacement) | `docker-compose.downloads.yml`, `127.0.0.1:8787` | On the `vpn` network, **not** inside gluetun. Reaches Prowlarr at `http://gluetun:9696`, qBittorrent at `gluetun:8085`. Config in `docker/config/bindery` (gitignored). |
+| Prowlarr | inside gluetun | Holds the MAM indexer. Indexer is tagged `mam-only`; Sonarr/Radarr have no such tag, so they never get it (MAM has no TV/movie categories anyway). |
+| qBittorrent | inside gluetun | Categories `books` and `audiobooks`. |
+| seedboxapi | `docker-compose.downloads.yml`, inside gluetun | Tells MAM the VPN's current IP (see below). Needs `MAM_ID` in `docker/.env.secrets`. |
+| Library | `/srv/storage/media/books` (mounted as `/books`) | Ebooks and audiobooks share one tree on purpose (Storyteller pairs an EPUB and an audiobook found in the same folder). |
+
+## MAM rules that shape this setup (read the site rules, they change)
+
+- **Rule 1.7 (updated 2026-11-26): no automation of site functions except what the API documentation lists or staff approve.** That page is login-only, so whether Prowlarr/Bindery are approved is **unconfirmed**. Hence Bindery is manual-only (below). Never turn automatic searching/grabbing on without Alan's say-so.
+- **Never hand the `mam_id` cookie to any AI tool** (it is named in rule 1.7). Alan pastes it into Prowlarr's web UI and `.env.secrets` himself. Hermes never opens `config/seedboxapi/MAM.cookies`.
+- One account for life. Seed each torrent 72 h within 30 days; keep a global ratio of 1.0. Unsatisfied-torrent limit is 20 for new members.
+- Browsing the site from home is fine; the VPN only has to be registered (below). No Tor, no per-connection-changing VPN IPs.
+
+## The IP problem and seedboxapi
+
+MAM ties a session (`mam_id`) to one IP. We browse from home but download through gluetun/NordVPN, so MAM must learn the VPN's IP, and gluetun can change it on reconnect.
+
+`seedboxapi` (image `myanonamouse/seedboxapi`, ~100-line shell script, read it first) runs in gluetun's network and every `interval` minutes (1) asks `ip4.me` for its IP. Only when it changes does it call MAM's `dynamicSeedbox.php`. The cookie it is given rotates on every call, so `MAM_ID` is only the bootstrap value; the live one is in `docker/config/seedboxapi/MAM.cookies`.
+
+**One-time setup (Alan, in the MAM web UI):**
+1. Find the IP MAM sees for gluetun. Do not trust gluetun's own log line: MAM saw `.85` where gluetun logged `.86` (same ASN), which gave `Invalid session - IP mismatch`. The reliable way is to run the one-off request from gluetun's network (`docker run --rm --network container:gluetun curlimages/curl -s https://t.myanonamouse.net/json/dynamicSeedbox.php -b "mam_id=..."` prints MAM's JSON, which contains the IP). Hermes cannot do this itself: the Docker proxy returns Forbidden for `docker run`.
+2. MAM > Preferences > Security: create a session for that IP and tick "Allow session to set dynamic seedbox IP". Copy the `mam_id`.
+3. Put `MAM_ID=...` in `docker/.env.secrets`.
+4. Start only the new container, leaving gluetun (and its IP) alone, from `docker/`:
+   `docker compose --env-file .env --env-file .env.secrets -f docker-compose.vpn.yml -f docker-compose.downloads.yml up -d --no-deps seedboxapi`
+5. `docker logs seedboxapi` should say `New session created.` then `Response: {"Success":true,...}`, then `No IP change detected` every minute.
+
+Changing `MAM_ID` needs the container **recreated** (same command; `docker start` keeps the old value). Delete `config/seedboxapi/MAM.cookies` first if a failed run left one. If the container shows only `mam_id passed on command line is invalid`, run the one-off request above to see MAM's real error text (the script throws the reply away).
+
+Do **not** set `DEBUG` on the container: it enables `set -x` and prints the cookie into the logs.
+
+**Prowlarr's MAM indexer needs its own, separate session** (MAM: one cookie per tool; sharing one invalidates both). Prowlarr is also behind gluetun, so create that session for the same VPN IP, without the dynamic-seedbox tick. Open question: whether that second session survives a VPN IP change. If Prowlarr's MAM test starts failing weeks later, look there; the morning health check does not cover it.
+
+## Bindery settings (done via `PUT /api/v1/setting/<key>`, API key = `BINDERY_API_KEY` in Hermes' env)
+
+| Setting | Value | Why |
+|---------|-------|-----|
+| `autoGrab.enabled` | `false` | Everything manual. With it off, scheduled/monitor searches are skipped and a `search` action is refused; interactive search (`GET /indexer/search?q=`) still works. |
+| `search.interval` | `168h` | The maximum; cannot be set to "off". |
+| `metadata.primary_provider` | `hardcover` | Open Library gave duplicates, box sets and no series. Needs `hardcover.api_token` (free hardcover.app account; `HARDCOVER_API_TOKEN` is kept in Hermes' private env; tokens may expire). |
+| `hardcover.enhanced_series_enabled` | `true` | Series linking (Thursday Murder Club etc.). |
+| `default.media_type` | `both` | Ebook and audiobook per book. |
+| `library.defaultRootFolderId` / `...AudiobookRootFolderId` | `1` / `1` | Both formats under `/books`. |
+| `author.default_quality_profile_id` | `1` ("Any") | Accepts either format. |
+| `author.default_monitor_mode` / `..._new_items` | `all` / `all` | Add dialog is search-and-click. Junk (quiz books, placeholders) can be unmonitored afterwards; harmless with auto-grab off. |
+| Download client (qBittorrent) | categories `books` + `audiobooks`, both enabled | Created `audiobooks` in qBittorrent too. |
+| Indexers | **only MyAnonamouse enabled** | IPTorrents/TorrentLeech imported earlier were *disabled* in place (not deleted); a re-sync did not re-enable them. A "Sync from Prowlarr" imports new indexers, so re-check afterwards. |
+
+Authors are added from Hardcover ids (`hc:<slug>`). To reset Bindery to blank while keeping settings: `DELETE /author/<id>?deleteFiles=false` per author, then delete leftover series, queue (`POST /queue/bulk-delete` with `removeFromClient:false`) and history (`DELETE /history/<id>`).
+
+## Searching and grabbing by hand
+
+Search: `GET /api/v1/indexer/search?q=<author title>`. MAM labels releases by format in the title (`[ENG / EPUB]`, `[ENG / M4B]`), and `[VIP]` ones are believed to cost bonus points. Ebooks are a few MB; audiobooks 300-700 MB, each owing 72 h of seeding, so build ratio before grabbing many audiobooks.
+
+## Monitoring
+
+`projects/health-check/health_check.py` (`check_mam`) reads the seedboxapi log via `hermes-docker-logs` each morning: heartbeat within 5 min, no error lines, every "New IP detected" followed by a success, at most 3 IP changes in 24 h. It reports which IP MAM currently sees. It does not read the cookie.
+
+## Not done yet / loose ends
+
+- Storyteller (ebook + audiobook alignment, read-along) planned next; transcription is heavy, so offload to the gaming PC's GPU is being considered.
+- `/srv/storage/media/books/Richard Osman/` still holds two test ebooks from before the Bindery reset (owned by another user; Hermes cannot open it).
+- Whether Prowlarr/Bindery are on MAM's approved-tools list: check the API Documentation page when logged in.

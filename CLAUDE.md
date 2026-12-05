@@ -56,7 +56,7 @@ removed from the host. `ubuntu-bootstrap/tv/` is kept for reference only; don't 
 | File | Contents |
 |------|----------|
 | `docker-compose.vpn.yml` | `vpn` bridge network + Gluetun (NordVPN, currently OpenVPN) |
-| `docker-compose.downloads.yml` | qBittorrent, Sonarr, Radarr, Prowlarr, Recyclarr, Unpackerr (all via Gluetun); qbit-force-seed (host net) |
+| `docker-compose.downloads.yml` | qBittorrent, Sonarr, Radarr, Prowlarr, Recyclarr, Unpackerr, seedboxapi (MAM IP updater) (all via Gluetun); Bindery (ebooks/audiobooks, `vpn` network, manual-only, see `projects/books-stack/README.md`); qbit-force-seed (host net) |
 | `docker-compose.mediaserver.yml` | Jellyfin, Jellyseerr (host net); Tuliprox (via Gluetun) |
 | `docker-compose.ha.yml` | Home Assistant (host), Zigbee2MQTT, Mosquitto |
 | `docker-compose.admin.yml` | Filebrowser (active). Portainer, Netdata, Dozzle, ntfy, Healthchecks, hc-heartbeat are commented out |
@@ -69,7 +69,7 @@ Plex, Overseerr, Tautulli and Emby have been removed (replaced by Jellyfin/Jelly
 ## Network design
 
 - **Via Gluetun** (`network_mode: "service:gluetun"`): qBittorrent, Sonarr, Radarr, Prowlarr,
-  Recyclarr, Unpackerr, Tuliprox. Their ports are published on the `gluetun` service.
+  Recyclarr, Unpackerr, seedboxapi, Tuliprox. Their ports are published on the `gluetun` service.
   Gluetun has a healthcheck and a firewall kill-switch.
 - **Known failure mode:** when Gluetun restarts/recreates, containers sharing its namespace lose
   networking and must be restarted too. (`depends_on: service_healthy` only helps at startup.)
