@@ -147,11 +147,13 @@ services:
   storyteller:
     image: registry.gitlab.com/storyteller-platform/storyteller:latest
     container_name: storyteller
-    user: ${PUID}:${PGID}
+    # NOT `user:` -- its entrypoint refuses a compose user and exits (restart loop); it drops privileges itself from PUID/PGID.
     ports:
       - "${STORYTELLER_PORT}:8001"
     environment:
       - STORYTELLER_SECRET_KEY_FILE=/run/secrets/storyteller_secret_key
+      - PUID=${PUID}
+      - PGID=${PGID}
       - TZ=${TZ}
     secrets:
       - storyteller_secret_key
