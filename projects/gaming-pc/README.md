@@ -88,3 +88,16 @@ is paid and not needed). Moonlight on the laptop (`ubuntu-bootstrap/laptop-insta
   new interactive sessions). API (OpenAI/Anthropic compatible) on `127.0.0.1:8080`.
 - Strata also runs as a SYSTEM scheduled task, **StrataServe** ([scripts/strata-serve-task.ps1](scripts/strata-serve-task.ps1)), because `strata launch --no-tui` from an SSH session dies with the session. Log: `C:\ProgramData\strata-serve.log`; API `127.0.0.1:8080`.
 - Only one of Ollama/Strata should hold the GPU at a time (12 GB): stop OllamaServe before launching Strata.
+
+## whisper.cpp transcription server for Storyteller (added 2026-12-05)
+
+Storyteller (container on the server, `docker-compose.mediaserver.yml`) aligns an ebook with its audiobook by transcribing the audio with Whisper. That is hours of work on the server's 4 CPU cores, so transcription is offloaded to this PC's RTX 4070 (12 GB).
+
+- **What runs:** `whisper-server.exe` from the whisper.cpp CUDA 12.4 Windows build, model `ggml-large-v3-turbo.bin` (1.6 GB), private ffmpeg for `--convert`. All under `C:\whisper` (`bin`, `models`, `dl`). Listens on `0.0.0.0:8080`, path `/audio/transcriptions`. Log: `C:\whisper\server.log`.
+- **Install:** `scripts/whisper-install.ps1` (idempotent; finds the newest whisper.cpp release that ships `whisper-bin-win-cuda-12.4.0-x64.zip`, downloads the model and ffmpeg). Run it as a scheduled task or foreground `ssh gamepc "powershell -NoProfile -ExecutionPolicy Bypass -File C:\whisper\install.ps1"`; a backgrounded `Start-Process` over ssh produced an empty log and was unreliable.
+- **Start at boot:** scheduled task `WhisperServe` (SYSTEM, at startup) runs `C:\whisper\run-server.ps1` (`scripts/whisper-run-server.ps1`). Same pattern as `OllamaServe`.
+- **Firewall:** inbound TCP 8080 allowed **only from 192.168.1.211** (rule "Whisper server (excessum only)"). The server has no authentication, so never widen that rule.
+- **Verified 2026-12-05:** the server, from 192.168.1.211, got `HTTP 200` and `{"text": ...}` for a test WAV from `http://192.168.1.207:8080/audio/transcriptions`; the CUDA backend loaded on the 4070. A real audiobook has not been transcribed yet.
+- **Note:** a python process (Strata?) already listens on `127.0.0.1:8080`; whisper binds `0.0.0.0:8080` alongside it without a clash. Move whisper to another port if one of them starts failing.
+- **In Storyteller:** Settings > transcription engine `whisper-server` (the docs call it `whisper.cpp (remote)`), base URL `http://192.168.1.207:8080`.
+- **GPU contention:** a game streamed over Sunshine and a transcription share the same GPU; the 4070 handles both in practice (GTA IV used 15-16% GPU), but check if a stream stutters while a book is aligning.

@@ -64,8 +64,15 @@ Search: `GET /api/v1/indexer/search?q=<author title>`. MAM labels releases by fo
 
 `projects/health-check/health_check.py` (`check_mam`) reads the seedboxapi log via `hermes-docker-logs` each morning: heartbeat within 5 min, no error lines, every "New IP detected" followed by a success, at most 3 IP changes in 24 h. It reports which IP MAM currently sees. It does not read the cookie.
 
+## Storyteller (readaloud: ebook + audiobook sync)
+
+Container `storyteller` in `docker-compose.mediaserver.yml`, `http://192.168.1.211:8001`, data in `config/storyteller` (gitignored, includes the auth secret file). Memory capped at 4 GB / 2 CPUs. Uses `PUID`/`PGID` env vars: its entrypoint **refuses** a compose `user:` and restart-loops. The Bindery library is mounted **read-only** at `/library` (Storyteller writes UI metadata edits into the book files it watches, so rw would let it change files Bindery tracks). Each book must sit in its own folder; Bindery's `Author/Title (Year)/` layout pairs an `.epub` and an audiobook automatically.
+
+Transcription runs on the gaming PC (see `projects/gaming-pc/README.md`, whisper.cpp section); in Storyteller pick the `whisper-server` engine with base URL `http://192.168.1.207:8080`. Alignment takes roughly 1-4 h per book; the finished readaloud EPUB is about 300 MB.
+
+Status: container running, admin account created. Not yet verified: watch folder `/library` on a read-only mount, and a full alignment of The Dry.
+
 ## Not done yet / loose ends
 
-- Storyteller (ebook + audiobook alignment, read-along) planned next; transcription is heavy, so offload to the gaming PC's GPU is being considered.
 - `/srv/storage/media/books/Richard Osman/` still holds two test ebooks from before the Bindery reset (owned by another user; Hermes cannot open it).
 - Whether Prowlarr/Bindery are on MAM's approved-tools list: check the API Documentation page when logged in.
