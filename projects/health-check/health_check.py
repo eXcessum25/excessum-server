@@ -7,6 +7,7 @@ Focus: things that work and can silently stop working.
   3. Sonarr / Radarr / Prowlarr losing indexers / download clients
   4. Containers down/unhealthy, and restic backups going stale
   5. Helper jobs that fail quietly (qbit-force-seed, recyclarr)
+  6. MyAnonamouse dynamic-IP updater (seedboxapi): heartbeat, errors, 'MAM knows the VPN IP'
 
 Prints a short report. Exit 0 = all fine, 1 = needs attention. Never modifies anything.
 """
@@ -217,6 +218,73 @@ def check_qbit_logs():
         problems.append(f"qbittorrent: {len(hits)} disk error line(s) in 24h, e.g. {hits[-1][:160]}")
 
 
+MAM_CHANGE_LIMIT = 3      # "New IP detected" events in 24h before we call the IP flapping (a container recreate counts 1)
+MAM_BEAT_MAX_MIN = 5      # the wrapper logs a line every minute; silence longer than this = stuck
+MAM_PENDING_MAX_MIN = 90  # MAM allows ~1 IP update/hour; "told MAM nothing" for longer than this = broken
+
+
+def check_mam():
+    """MyAnonamouse dynamic-seedbox updater (seedboxapi container, docs in docker-compose.downloads.yml).
+
+    Healthy log (no DEBUG, which would leak the cookie): one 'New IP detected' + 'Response: {"Success":true,...}' at start
+    and after every VPN IP change, 'No IP change detected: <date>' every minute in between. We read only that log; the
+    session cookie (config/seedboxapi/MAM.cookies) is never opened.
+    """
+    if "seedboxapi" not in active_container_names():
+        return
+    rc, out = run(["hermes-docker-logs", "seedboxapi", "2000"], timeout=90)
+    if rc != 0:
+        problems.append(f"seedboxapi: cannot read logs ({out.strip()[:120]})")
+        return
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(hours=24)
+    events = []
+    for line in out.splitlines():
+        try:
+            events.append((utc(line[:30]), line[31:].strip()))
+        except Exception:  # noqa
+            continue
+    events = [(t, s) for t, s in events if t >= cutoff]
+    if not events:
+        problems.append("seedboxapi: no log lines in 24h (container idle or never ran)")
+        return
+    # 1. heartbeat
+    beats = [t for t, s in events if s.startswith(("No IP change detected", "Response:", "Last update too recent"))]
+    last_beat_min = (now - max(beats)).total_seconds() / 60 if beats else None
+    if last_beat_min is None or last_beat_min > MAM_BEAT_MAX_MIN:
+        problems.append("seedboxapi: no heartbeat in the log for " + ("24h+" if last_beat_min is None else f"{last_beat_min:.0f} min"))
+    # 2. explicit failures
+    bad = [(t, s) for t, s in events if re.search(r"invalid|mismatch|incorrect session|no session cookie|Cannot set interval", s, re.I)]
+    if bad:
+        problems.append(f"seedboxapi: {len(bad)} error line(s) in 24h, last: {bad[-1][1][:140]}")
+    # 3. is MAM currently told the VPN's IP? (every 'New IP detected' should be followed by a Success response)
+    pending_since, last_ok = None, None
+    for t, s in events:
+        if s.startswith("New IP detected"):
+            pending_since = pending_since or t
+        elif s.startswith("Response:"):
+            m = re.search(r"\{.*\}", s)
+            try:
+                r = json.loads(m.group(0)) if m else {}
+            except ValueError:
+                r = {}
+            if r.get("Success"):
+                pending_since, last_ok = None, (t, r)
+    if pending_since is not None:
+        age = (now - pending_since).total_seconds() / 60
+        msg = f"seedboxapi: MAM not yet told the current VPN IP ({age:.0f} min; rate limit or failing)"
+        (problems if age > MAM_PENDING_MAX_MIN else notes).append(msg)
+    # 4. IP stability
+    changes = sum(1 for _t, s in events if s.startswith("New IP detected"))
+    if changes > MAM_CHANGE_LIMIT:
+        problems.append(f"seedboxapi: {changes} IP changes in 24h (VPN flapping, or the ip4.me lookup is failing)")
+    if last_ok:
+        _t, r = last_ok
+        notes.append(f"MAM sees {r.get('ip')} (AS{r.get('ASN')}), {changes} IP change(s)/24h")
+    else:
+        notes.append(f"seedboxapi: no successful MAM response in the last 24h of logs")
+
+
 def check_qbit_activity():
     """Belt and braces: has qBittorrent written any download data recently?
 
@@ -342,7 +410,7 @@ def check_backup():
 
 
 def main():
-    for fn in (check_containers, check_mounts, check_gluetun, check_disks, check_qbit_logs, check_qbit_activity, check_jobs, check_arrs, check_backup):
+    for fn in (check_containers, check_mounts, check_gluetun, check_disks, check_qbit_logs, check_qbit_activity, check_mam, check_jobs, check_arrs, check_backup):
         try:
             fn()
         except Exception as e:  # noqa
