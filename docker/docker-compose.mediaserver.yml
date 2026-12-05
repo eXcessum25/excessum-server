@@ -127,3 +127,41 @@ services:
       retries: 3
       start_period: 10s
     restart: unless-stopped
+
+  # Storyteller: ebook <-> audiobook alignment ("readaloud" EPUBs: the text highlights as the audiobook plays and
+  # your position syncs between reading and listening), added 2026-12-05. Docs: https://storyteller-platform.dev
+  # See projects/books-stack/README.md.
+  #
+  # Alignment = transcribe the audiobook with Whisper, then match the transcript to the EPUB text. Transcription is
+  # the heavy part (hours per book on CPU). This server has 4 cores / 11 GB shared with everything else, so the
+  # container is capped, and transcription is meant to be OFFLOADED to the gaming PC's GPU (whisper.cpp server on the
+  # PC; pick the `whisper-server` engine in Storyteller's settings and give it http://<pc>:8080 ...). Until that is
+  # set up, the default CPU engine works but is slow.
+  #
+  # Library: the Bindery library is mounted READ-ONLY at /library. Storyteller pairs an .epub and an audiobook that
+  # sit in the same folder (Bindery's "Author/Title (Year)/" layout does that). Its docs say imports from a watched
+  # folder keep the originals in place but WRITE metadata changes into those files, so rw would let it modify files
+  # Bindery tracks; ro is the safe trial. If it refuses to import from a read-only folder, revisit (README).
+  # Aligned books and everything it generates live in /data (config/storyteller, gitignored; budget ~1 GB per book).
+  # The auth secret is a file (config/storyteller/secret_key, generated once, gitignored), not an env var.
+  storyteller:
+    image: registry.gitlab.com/storyteller-platform/storyteller:latest
+    container_name: storyteller
+    user: ${PUID}:${PGID}
+    ports:
+      - "${STORYTELLER_PORT}:8001"
+    environment:
+      - STORYTELLER_SECRET_KEY_FILE=/run/secrets/storyteller_secret_key
+      - TZ=${TZ}
+    secrets:
+      - storyteller_secret_key
+    volumes:
+      - ${CONFIG_ROOT}/storyteller:/data
+      - ${BOOKS_DIR}:/library:ro
+    mem_limit: 4g
+    cpus: 2
+    restart: unless-stopped
+
+secrets:
+  storyteller_secret_key:
+    file: ${CONFIG_ROOT}/storyteller/secret_key
