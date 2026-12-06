@@ -72,7 +72,8 @@ Plex, Overseerr, Tautulli and Emby have been removed (replaced by Jellyfin/Jelly
   Recyclarr, Unpackerr, seedboxapi, Tuliprox. Their ports are published on the `gluetun` service.
   Gluetun has a healthcheck and a firewall kill-switch.
 - **Known failure mode:** when Gluetun restarts/recreates, containers sharing its namespace lose
-  networking and must be restarted too. (`depends_on: service_healthy` only helps at startup.)
+  networking and must be **recreated** by compose, not just restarted (`docker restart` fails with "No such container"). (`depends_on: service_healthy` only helps at startup.)
+- VPN is NordVPN over WireGuard (NordLynx), Netherlands; details, key retrieval and the MAM IP caveats in `projects/books-stack/README.md`. `excessum-vpn-watch` (15 min) alerts on a VPN outage.
 - **Host network:** Jellyfin, Jellyseerr, Caddy, qbit-force-seed.
 - VPN trouble is caught by Hermes' daily health check (`projects/health-check/health_check.py`, 07:30, Telegram), not by Healthchecks/ntfy (removed).
 - Jellyfin: VAAPI hardware transcoding on, Trakt plugin removed, UDP 7359 open for client discovery. Subtitles are embedded in releases (no Bazarr).
