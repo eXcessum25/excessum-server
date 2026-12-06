@@ -55,7 +55,7 @@ removed from the host. `ubuntu-bootstrap/tv/` is kept for reference only; don't 
 
 | File | Contents |
 |------|----------|
-| `docker-compose.vpn.yml` | `vpn` bridge network + Gluetun (NordVPN, currently OpenVPN) |
+| `docker-compose.vpn.yml` | `vpn` bridge network + Gluetun (ProtonVPN WireGuard, port forwarding) |
 | `docker-compose.downloads.yml` | qBittorrent, Sonarr, Radarr, Prowlarr, Recyclarr, Unpackerr, seedboxapi (MAM IP updater) (all via Gluetun); Bindery (ebooks/audiobooks, `vpn` network, manual-only, see `projects/books-stack/README.md`); qbit-force-seed (host net) |
 | `docker-compose.mediaserver.yml` | Jellyfin, Jellyseerr (host net); Tuliprox (via Gluetun) |
 | `docker-compose.ha.yml` | Home Assistant (host), Zigbee2MQTT, Mosquitto |
@@ -73,7 +73,7 @@ Plex, Overseerr, Tautulli and Emby have been removed (replaced by Jellyfin/Jelly
   Gluetun has a healthcheck and a firewall kill-switch.
 - **Known failure mode:** when Gluetun restarts/recreates, containers sharing its namespace lose
   networking and must be **recreated** by compose, not just restarted (`docker restart` fails with "No such container"). (`depends_on: service_healthy` only helps at startup.)
-- VPN is NordVPN over WireGuard (NordLynx), Netherlands; details, key retrieval and the MAM IP caveats in `projects/books-stack/README.md`. `excessum-vpn-watch` (15 min) alerts on a VPN outage.
+- VPN is **ProtonVPN** over WireGuard with NAT-PMP port forwarding, Netherlands (Nord replaced 2026-12-06); `LAN_SUBNETS` must NOT include 10.0.0.0/8 (it swallows Proton's gateway 10.2.0.1). Details, key retrieval, port script and MAM IP caveats in `projects/books-stack/README.md`. `excessum-vpn-watch` (15 min) alerts on a VPN outage or lost connectability.
 - **Host network:** Jellyfin, Jellyseerr, Caddy, qbit-force-seed.
 - VPN trouble is caught by Hermes' daily health check (`projects/health-check/health_check.py`, 07:30, Telegram), not by Healthchecks/ntfy (removed).
 - Jellyfin: VAAPI hardware transcoding on, Trakt plugin removed, UDP 7359 open for client discovery. Subtitles are embedded in releases (no Bazarr).

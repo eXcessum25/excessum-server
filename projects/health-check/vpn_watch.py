@@ -7,6 +7,7 @@ later, with indexers auto-suspended and MAM torrents inactive meanwhile.
 Prints NOTHING when all is well (cron then sends nothing). Prints an alert when:
   - gluetun is missing/unhealthy, or any container sharing its network is not running, on 2 consecutive runs
     (~15-30 min; avoids alerting on a normal reconnect), then again every 6 h while it persists;
+  - gluetun is healthy but qBittorrent reports "firewalled"/"disconnected" (port forwarding not working);
   - and one 'recovered' line when it comes back after an alert.
 Read-only: only `docker ps` and the gluetun log through hermes-docker-logs.
 State: ~/.hermes/cache/vpn_watch.json
@@ -50,6 +51,26 @@ def dependents():
     return names
 
 
+def qbit_connection():
+    """qBittorrent's own view ('connected' = inbound works via Proton's forwarded port). None if it cannot be read."""
+    import urllib.parse
+    import urllib.request
+    import http.cookiejar
+    env = {}
+    try:
+        for line in open("/srv/hermes/.hermes/.env"):
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, v = line.strip().split("=", 1)
+                env[k] = v.strip().strip('"').strip("'")
+        cj = http.cookiejar.CookieJar()
+        op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+        b = "http://127.0.0.1:8085/api/v2/"
+        op.open(b + "auth/login", urllib.parse.urlencode({"username": env["QBITTORRENT_USER"], "password": env["QBITTORRENT_PASS"]}).encode(), timeout=15)
+        return json.load(op.open(b + "transfer/info", timeout=15)).get("connection_status")
+    except Exception:  # noqa
+        return None
+
+
 def problems():
     rc, out = run(["docker", "ps", "-a", "--format", "{{json .}}"])
     if rc != 0:
@@ -68,6 +89,10 @@ def problems():
         auth = log.count("AUTH_FAILED")
         why = f"; {auth} AUTH_FAILED in its recent log (VPN login rejected)" if auth else ""
         probs.append(f"gluetun is not healthy ({g['Status']}){why}")
+    if g is not None and "(healthy)" in g["Status"] and "qbittorrent" in ps and ps["qbittorrent"]["State"] == "running":
+        conn = qbit_connection()
+        if conn in ("firewalled", "disconnected"):
+            probs.append(f"qBittorrent is '{conn}' although the VPN is healthy: Proton port forwarding is probably not working (look for 'port forwarded is N' in the gluetun log; MAM's Not Connectable)")
     down = [n for n in dependents() if n in ps and ps[n]["State"] != "running"]
     if down:
         probs.append("not running behind the VPN: " + ", ".join(down) + " (after a gluetun recreate they must be recreated too)")
