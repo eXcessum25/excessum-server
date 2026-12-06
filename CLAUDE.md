@@ -11,7 +11,7 @@ Home Assistant, Zigbee2MQTT and Mosquitto are back ON (2026-11-21, fresh HA conf
 `docker/config/homeassistant.old-2026-11-21`). Frigate is still OFF: its compose file is kept but not listed in
 `run.sh`/`stop.sh`. To re-enable, add `-f docker-compose.frigate.yml` to both scripts.
 
-Privacy-sensitive download services route through NordVPN via Gluetun. LAN-facing services use
+Privacy-sensitive download services route through ProtonVPN (WireGuard, port forwarding) via Gluetun. LAN-facing services use
 host networking so they stay reachable when the VPN is down.
 
 ## Commands
