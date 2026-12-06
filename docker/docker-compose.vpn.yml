@@ -30,6 +30,8 @@ services:
       - SERVER_CITIES=${VPN_CITIES}
       - OPENVPN_USER=${OPENVPN_USER}
       - OPENVPN_PASSWORD=${OPENVPN_PASSWORD}
+      # Used when VPN_TYPE=wireguard (NordLynx). Key comes from Nord's API with an access token; see README/CLAUDE.md.
+      - WIREGUARD_PRIVATE_KEY=${WIREGUARD_PRIVATE_KEY:-}
       - TZ=${TZ}
       - FIREWALL=on
       - FIREWALL_OUTBOUND_SUBNETS=${LAN_SUBNETS}
