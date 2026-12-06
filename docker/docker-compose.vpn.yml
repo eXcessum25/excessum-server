@@ -23,6 +23,7 @@ services:
       - "${TULIPROX_PORT}:8901"
     volumes:
       - ${CONFIG_ROOT}/gluetun:/gluetun
+      - ./gluetun-qbit-port.sh:/scripts/gluetun-qbit-port.sh:ro
     environment:
       - VPN_SERVICE_PROVIDER=${VPN_PROVIDER}
       - VPN_TYPE=${VPN_TYPE}
@@ -42,6 +43,14 @@ services:
       # (OpenVPN did NOT: on AUTH_FAILED its own SIGUSR1 soft-restart kept retrying the same server forever and gluetun
       # never got to choose another.)
       - HEALTH_TARGET_ADDRESSES=1.1.1.1:443,8.8.8.8:443
+      # Proton port forwarding (NAT-PMP). Needs a WireGuard key generated with "NAT-PMP (port forwarding)" ticked, and only
+      # works on Proton's P2P servers (PORT_FORWARD_ONLY=on makes gluetun pick only those). Proton assigns a NEW random
+      # port on every (re)connect, so gluetun runs the command below each time it gets one: it tells qBittorrent (same
+      # network namespace, so 127.0.0.1) to listen on it. qBittorrent has "bypass authentication for clients on localhost"
+      # switched on so this needs no password in this file. Ignored by other providers.
+      - VPN_PORT_FORWARDING=${VPN_PORT_FORWARDING:-off}
+      - PORT_FORWARD_ONLY=${PORT_FORWARD_ONLY:-off}
+      - VPN_PORT_FORWARDING_UP_COMMAND=/bin/sh /scripts/gluetun-qbit-port.sh {{PORTS}}
       - BLOCK_MALICIOUS=off
       - BLOCK_SURVEILLANCE=off
       - BLOCK_ADS=off
