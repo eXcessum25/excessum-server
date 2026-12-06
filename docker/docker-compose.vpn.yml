@@ -36,6 +36,12 @@ services:
       - FIREWALL=on
       - FIREWALL_OUTBOUND_SUBNETS=${LAN_SUBNETS}
       # Disable DNS block list downloads — they race with VPN startup and add no value here
+      # Health check by IP, not hostname, so a DNS blip cannot fail the check and bounce the tunnel (and every container
+      # sharing it). When the check does fail, gluetun restarts the VPN loop and picks a (random) server from the
+      # SERVER_COUNTRIES pool again; that re-pick is what makes WireGuard fail over to another Dutch server.
+      # (OpenVPN did NOT: on AUTH_FAILED its own SIGUSR1 soft-restart kept retrying the same server forever and gluetun
+      # never got to choose another.)
+      - HEALTH_TARGET_ADDRESSES=1.1.1.1:443,8.8.8.8:443
       - BLOCK_MALICIOUS=off
       - BLOCK_SURVEILLANCE=off
       - BLOCK_ADS=off
