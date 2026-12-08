@@ -87,7 +87,11 @@ Plex, Overseerr, Tautulli and Emby have been removed (replaced by Jellyfin/Jelly
 /srv/storage/media     mergerfs pool of das1+das2 (movies, tv, tv-uk, personal, backups, roms)
 /srv/storage/downloads dedicated disk (qBittorrent)
 /srv/storage/cctv      dedicated disk (Frigate)
+/srv/storage/adult     5 TB USB disk, LUKS-encrypted, NOT in mergerfs or backups, alan-only (0700)
 ```
+`/srv/storage/adult` stays locked after a reboot until Alan runs `sudo adult unlock` (passphrase in his Google Password
+Manager under `server-adult.invalid`). LAN-only Samba share `adult` for his Mac. Setup and rebuild: `ubuntu-bootstrap/adult-drive/README.md`.
+Hermes has no access, by design -- don't add any.
 App configs live in `docker/config/<service>` (git-ignored except `recyclarr.yml` and `recyclarr/includes/`).
 
 ## Configuration

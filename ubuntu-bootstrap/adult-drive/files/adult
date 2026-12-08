@@ -1,0 +1,22 @@
+#!/bin/bash
+# Unlock/lock the encrypted "adult" drive (LUKS, /etc/crypttab entry "adult", mounted at /srv/storage/adult).
+#   sudo adult unlock   -> asks for the passphrase, mounts it
+#   sudo adult lock     -> unmounts and locks it
+#   adult status
+set -euo pipefail
+MNT=/srv/storage/adult
+case "${1:-status}" in
+  unlock)
+    [[ -e /dev/mapper/adult ]] || cryptdisks_start adult
+    mountpoint -q "$MNT" || mount "$MNT"
+    echo "adult: unlocked and mounted at $MNT ($(df -h --output=avail "$MNT" | tail -1 | tr -d ' ') free)" ;;
+  lock)
+    mountpoint -q "$MNT" && umount "$MNT"
+    [[ -e /dev/mapper/adult ]] && cryptdisks_stop adult
+    echo "adult: locked" ;;
+  status)
+    if mountpoint -q "$MNT"; then echo "adult: unlocked, mounted at $MNT"
+    elif [[ -e /dev/mapper/adult ]]; then echo "adult: unlocked but not mounted (run: sudo adult unlock)"
+    else echo "adult: locked"; fi ;;
+  *) echo "usage: adult {unlock|lock|status}"; exit 2 ;;
+esac
