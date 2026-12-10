@@ -387,6 +387,54 @@ def check_arrs():
             notes.append(f"{name} health OK")
 
 
+# -------------------------------------------------------------------- heating
+RECEIVER = "climate.0x001e5e0902319411"
+VALVES = {"climate.0xc09b9efffe681dee": "living room", "climate.0xc09b9efffe4a4bd4": "bedroom",
+          "climate.0x20a716fffef6c4ce": "hallway", "climate.0xc09b9efffe104ff6": "kitchen"}
+
+
+def check_heating():
+    """The boiler receiver must actually call for heat when valves want it (it silently stopped on 2026-12-08, red light,
+    fixed by a power cycle; nothing noticed for 2 days). Reads Home Assistant with the token in Hermes's env file."""
+    import urllib.parse
+    import urllib.request
+    env = {}
+    for line in open("/srv/hermes/.hermes/.env"):
+        if "=" in line and not line.lstrip().startswith("#"):
+            k, v = line.strip().split("=", 1)
+            env[k] = v.strip().strip('"').strip("'")
+    base, hdr = env["HA_URL"].rstrip("/"), {"Authorization": "Bearer " + env["HA_TOKEN"]}
+
+    def ha(path):
+        return json.load(urllib.request.urlopen(urllib.request.Request(base + path, headers=hdr), timeout=30))
+
+    rec = ha("/api/states/" + RECEIVER)
+    if rec["state"] == "unavailable":
+        problems.append("heating: boiler receiver is unavailable in Home Assistant (Zigbee down, or the receiver needs a power cycle)")
+        return
+    hist = ha("/api/history/period/" + urllib.parse.quote((datetime.now(timezone.utc) - timedelta(hours=24)).isoformat())
+              + "?filter_entity_id=" + ",".join([RECEIVER] + list(VALVES)) + "&significant_changes_only=0")
+    fired = 0
+    callers = set()
+    for series in hist:
+        eid = series[0]["entity_id"]
+        for x in series:
+            act = x["attributes"].get("hvac_action")
+            if eid == RECEIVER and act == "heating":
+                fired += 1
+            if eid in VALVES and act == "heating":
+                callers.add(VALVES[eid])
+    now_calling = [VALVES[e] for e in VALVES if ha("/api/states/" + e)["attributes"].get("hvac_action") == "heating"]
+    rec_act = rec["attributes"].get("hvac_action")
+    # Valves calling for heat now, receiver in heat mode, but not heating: a stuck receiver (or the boiler is in its off window)
+    if now_calling and rec["state"] == "heat" and rec_act != "heating":
+        problems.append(f"heating: radiators ({', '.join(now_calling)}) are calling for heat and the receiver is in heat mode but reports "
+                        f"'{rec_act}': boiler not firing? check the receiver light (red = fault; a power cycle fixed it on 2026-12-08)")
+    elif callers and not fired:
+        problems.append(f"heating: radiators called for heat in the last 24 h ({', '.join(sorted(callers))}) but the boiler receiver never reported heating")
+    notes.append(f"heating: receiver {rec['state']}/{rec_act}, boiler fired {fired}x in 24h, {len(now_calling)} valve(s) calling now")
+
+
 # --------------------------------------------------------------------- backup
 def check_backup():
     try:
@@ -410,7 +458,7 @@ def check_backup():
 
 
 def main():
-    for fn in (check_containers, check_mounts, check_gluetun, check_disks, check_qbit_logs, check_qbit_activity, check_mam, check_jobs, check_arrs, check_backup):
+    for fn in (check_containers, check_mounts, check_gluetun, check_disks, check_qbit_logs, check_qbit_activity, check_mam, check_jobs, check_arrs, check_heating, check_backup):
         try:
             fn()
         except Exception as e:  # noqa
