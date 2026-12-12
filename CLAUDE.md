@@ -114,6 +114,7 @@ Immich uploads are NOT covered by this job.
 
 - `projects/qbit-force-seed/` — polls qBittorrent and force-seeds completed torrents for N days (H&R rules).
 - `projects/restic-backup/` — see above.
+- `projects/heating/` — Hive receiver + thermostat on Zigbee2MQTT. The receiver won't fire without the thermostat linked; the README has the re-setup procedure (re-pair + explicit bind, fixed 12 Dec 2026) and the incident history.
 
 ## Conventions
 
