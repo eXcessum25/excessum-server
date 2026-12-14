@@ -23,6 +23,11 @@ Firmware can't be updated via Zigbee2MQTT (no Hive images). Only the Hive hub an
 
   It re-asserts every 5 minutes and at HA start. These match the "manual" and "off" examples on the
   [Zigbee2MQTT SLR1b page](https://www.zigbee2mqtt.io/devices/SLR1b.html). Send them as **one combined payload**.
+- HA automation **"Radiator valves: HA decides open/closed"** (`radiator_valve_commands`) opens a valve when the room is at or below
+  `target - heat_on_deficit` (0.5) and closes it at `target`. **While the boiler is already firing** (receiver `hvac_action: heating`) the
+  deficit drops to 0.01, so a room that is anywhere below its target opens and warms up on the boiler run that is happening anyway
+  (added 14 Dec 2026). It also re-evaluates the moment the receiver starts or stops. Side effect: a living room or bedroom valve opened this way
+  counts as "calling for heat" in the boiler automation (by day), so the boiler runs on until that room reaches its target.
 - The receiver itself decides whether to fire. It compares the setpoint (25) with its `local_temperature`.
 - Hermes' daily health check (`projects/health-check/health_check.py`) alerts if the valves call for heat
   but the receiver doesn't fire.
