@@ -6,6 +6,10 @@ with a controller (only a laptop reboot used to fix it). This watches Steam's wi
 ("Steam") is up and Big Picture ("Steam Big Picture Mode") is not, for NEED polls in a row, runs
 `steam steam://open/bigpicture` as user tv. Steam's windows are XWayland clients, read with xprop.
 
+Since 2026-12-21: if Big Picture had been up in this Steam session and then goes away (the user closed the Steam
+task in Bigscreen, or picked Exit Big Picture), Steam is QUIT (`steam -shutdown`) instead of being pulled back into
+Big Picture, unless a game is running. The restore only happens for a desktop client that never showed Big Picture.
+
 Kill switch: `touch /etc/steam-bpm-guard.off` (or `systemctl stop steam-bigpicture-guard`) to use the desktop client.
 Run as root by steam-bigpicture-guard.service.
 """
@@ -50,17 +54,37 @@ def restore(env):
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 
 
+def game_running():
+    """A Steam game is running: its `reaper ... SteamLaunch AppId=N` wrapper exists for the whole run."""
+    r = subprocess.run(["pgrep", "-u", USER, "-f", "SteamLaunch AppId="], capture_output=True, text=True)
+    return bool(r.stdout.strip())
+
+
+def quit_steam(env):
+    log("Big Picture was closed by the user (task closed / Exit Big Picture): quitting Steam")
+    subprocess.Popen(["runuser", "-u", USER, "--", "env", "XDG_RUNTIME_DIR=" + RUNDIR, "DISPLAY=" + env["DISPLAY"],
+                      "XAUTHORITY=" + env["XAUTHORITY"], "/usr/bin/steam", "-shutdown"],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
 def main():
-    bad, last = 0, 0.0
+    bad, last, seen_bpm = 0, 0.0, False
     while True:
         time.sleep(POLL)
         if os.path.exists(OFF): bad = 0; continue
         env = x_env()
         if not env: bad = 0; continue
         names = steam_window_names(env)
+        if BPM in names: seen_bpm = True
+        elif not names: seen_bpm = False      # Steam is not running at all: next start is a fresh session
         bad = bad + 1 if (DESKTOP in names and BPM not in names) else 0
         if bad >= NEED and time.time() - last >= COOLDOWN:
-            restore(env); last = time.time(); bad = 0
+            # Big Picture WAS up in this Steam session and is now gone, leaving the desktop client: the user closed the
+            # task (or chose Exit Big Picture). Quit Steam instead of dragging them back into it, unless a game runs.
+            # Desktop client without ever having seen Big Picture (start-up, update dialog): restore Big Picture as before.
+            if seen_bpm and not game_running(): quit_steam(env); seen_bpm = False
+            else: restore(env)
+            last = time.time(); bad = 0
 
 
 if __name__ == "__main__":
