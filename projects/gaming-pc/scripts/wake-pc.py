@@ -7,7 +7,11 @@ Packets are bound to the Ethernet interface (the server also has Wi-Fi, which mu
 """
 import re, socket, subprocess, sys, time
 
-PC_IP, PC_MAC, SUNSHINE_PORT, ETH = "192.168.1.207", "d8:43:ae:a1:69:06", 47989, "enp3s0"
+PC_MAC, SUNSHINE_PORT, ETH = "d8:43:ae:a1:69:06", 47989, "enp3s0"
+try:   # the router's DNS answers "pc"; the fallback is its last known address
+    PC_IP = socket.gethostbyname("pc")
+except OSError:
+    PC_IP = "192.168.1.207"
 
 
 def up():
