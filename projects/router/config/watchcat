@@ -1,0 +1,10 @@
+package watchcat
+
+config watchcat
+	option period '20m'
+	option mode 'ping_reboot'
+	option pinghosts '1.1.1.1 9.9.9.9'
+	option forcedelay '30'
+	option pingperiod '30s'
+	option addressfamily 'ipv4'
+

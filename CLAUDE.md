@@ -110,10 +110,19 @@ All services run as PUID:PGID 1000:1000 unless the image requires otherwise.
 **Limitations:** the repo is on the same mergerfs pool as the media (not offsite); the Immich DB and
 Immich uploads are NOT covered by this job.
 
+## Home network / router
+
+Since 2026-12-21 the router is a GL.iNet Flint 2 on vanilla **OpenWrt 25.12** (PPPoE straight to the Openreach ONT;
+EE hub kept only as a fallback). LAN 192.168.1.0/24, router 192.168.1.254, Wi-Fi `Battersea` (+ isolated `-Work`, `-IoT`, `-Guest` networks); the server's
+.211/.139 are DHCP reservations on the router. Administer with `ssh flint` from alan (key-only, LAN-only).
+Everything else -- backups, safe-change procedure, recovery, known MT6000 issues -- is in `projects/router/README.md`.
+After changing the router, run `projects/router/export-config.sh` and commit the secret-free diff.
+
 ## Custom projects
 
 - `projects/qbit-force-seed/` — polls qBittorrent and force-seeds completed torrents for N days (H&R rules).
 - `projects/restic-backup/` — see above.
+- `projects/router/` — OpenWrt router docs, daily config backup (04:45, `/etc/cron.d/router-backup`), secret-free config export.
 - `projects/heating/` — Hive receiver + thermostat on Zigbee2MQTT. The receiver won't fire without the thermostat linked; the README has the re-setup procedure (re-pair + explicit bind, fixed 12 Dec 2026) and the incident history.
 
 ## Conventions

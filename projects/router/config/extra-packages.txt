@@ -1,0 +1,2 @@
+# OpenWrt 25.12.7 r33553-be3d18fc70: packages added to the stock image
+watchcat

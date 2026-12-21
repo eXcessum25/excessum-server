@@ -1,0 +1,64 @@
+package network
+
+config interface 'loopback'
+	option device 'lo'
+	option proto 'static'
+	list ipaddr '127.0.0.1/8'
+
+config globals 'globals'
+
+config device
+	option name 'br-lan'
+	option type 'bridge'
+	list ports 'lan1'
+	list ports 'lan2'
+	list ports 'lan3'
+	list ports 'lan4'
+	list ports 'lan5'
+
+config interface 'lan'
+	option device 'br-lan'
+	option proto 'static'
+	option ipaddr '192.168.1.254/24'
+	option ip6assign '60'
+
+config interface 'wan'
+	option device 'eth1'
+	option proto 'pppoe'
+	option username 'bthomehub@btbroadband.com'
+	option password '<secret>'
+	option ipv6 'auto'
+
+config device 'br_work'
+	option name 'br-work'
+	option type 'bridge'
+	option bridge_empty '1'
+
+config interface 'work'
+	option device 'br-work'
+	option proto 'static'
+	option ipaddr '192.168.20.1/24'
+	option ip6assign '64'
+
+config device 'br_iot'
+	option name 'br-iot'
+	option type 'bridge'
+	option bridge_empty '1'
+
+config interface 'iot'
+	option device 'br-iot'
+	option proto 'static'
+	option ipaddr '192.168.30.1/24'
+	option ip6assign '64'
+
+config device 'br_guest'
+	option name 'br-guest'
+	option type 'bridge'
+	option bridge_empty '1'
+
+config interface 'guest'
+	option device 'br-guest'
+	option proto 'static'
+	option ipaddr '192.168.40.1/24'
+	option ip6assign '64'
+
