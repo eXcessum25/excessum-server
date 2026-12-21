@@ -98,7 +98,7 @@ if not mp then return M end
 local options = require("mp.options")
 
 local opts = {
-  playlist_url = "http://192.168.1.211:8901/get.php?username=jellyfin&password=jellyfin&type=m3u_plus&output=ts",
+  playlist_url = "http://server:8901/get.php?username=jellyfin&password=jellyfin&type=m3u_plus&output=ts",
   tabs = "",
   all_tab = true,
 }
