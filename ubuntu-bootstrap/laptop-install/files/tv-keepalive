@@ -14,7 +14,11 @@ controller input starts pinging again. Run as root by tv-keepalive.service.
 """
 import fcntl, glob, os, re, select, socket, struct, subprocess, sys, time
 
-TV_IP = "192.168.1.79"; TV_ADB = TV_IP + ":5555"
+try:   # TV is on the IoT network since 2026-12-21; the router's DNS answers "tv" (fallback = last known IP)
+    TV_IP = socket.gethostbyname("tv")
+except OSError:
+    TV_IP = "192.168.30.79"
+TV_ADB = TV_IP + ":5555"
 OUR_HDMI = "com.tcl.tvinput/.TvPassThroughService/HW17"
 KEY = "KEYCODE_SHIFT_LEFT"
 PING_EVERY = 300           # seconds

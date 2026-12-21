@@ -11,10 +11,23 @@ KEYCODE_SLEEP. A sleeping TV leaves a stale adb session, so the adb server is re
 """
 import fcntl, os, socket, subprocess, sys, time
 
-TV_IP = "192.168.1.79"
+# The TV moved to the IoT network (192.168.30.0/24) on 2026-12-21; the router's DNS answers "tv", so no IP is hard-coded.
+# The fallback is its last known address. The laptop (192.168.1.x) now reaches it THROUGH the router.
+TV_HOST = "tv"
+TV_FALLBACK_IP = "192.168.30.79"
+
+
+def _resolve_tv():
+    try:
+        return socket.gethostbyname(TV_HOST)
+    except OSError:
+        return TV_FALLBACK_IP
+
+
+TV_IP = _resolve_tv()
 TV_MAC = "14:ea:63:59:d4:5b"
 TV_ADB = TV_IP + ":5555"
-BCAST = "192.168.1.255"
+BCAST = TV_IP.rsplit(".", 1)[0] + ".255"     # directed broadcast on the TV's own subnet; a router may drop it, the unicast copy below is the one that can work
 OUR_HDMI = "com.tcl.tvinput/.TvPassThroughService/HW17"     # HDMI 3 (HW15..HW18 = HDMI 1..4)
 OUR_HDMI_URI = "content://android.media.tv/passthrough/com.tcl.tvinput%2F.TvPassThroughService%2FHW17"
 

@@ -7,7 +7,11 @@ button. Sends KEYCODE_VOLUME_DOWN/UP to the TV over adb (see tv-control). L3+R3 
 """
 import errno, os, re, select, socket, struct, subprocess, sys, time
 
-TV_IP = "192.168.1.79"; TV_ADB = TV_IP + ":5555"
+try:   # TV is on the IoT network since 2026-12-21; the router's DNS answers "tv" (fallback = last known IP)
+    TV_IP = socket.gethostbyname("tv")
+except OSError:
+    TV_IP = "192.168.30.79"
+TV_ADB = TV_IP + ":5555"
 BTN_THUMBL, BTN_THUMBR = 317, 318
 KEYS = {BTN_THUMBL: ("KEYCODE_VOLUME_DOWN", "down"), BTN_THUMBR: ("KEYCODE_VOLUME_UP", "up")}
 PAD_NAME = "Generic X-Box pad"
