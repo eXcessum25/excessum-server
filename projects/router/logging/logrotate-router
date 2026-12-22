@@ -1,0 +1,14 @@
+# /etc/logrotate.d/router-logs (installed by install-server.sh)
+/var/log/router/*.log {
+	daily
+	rotate 365
+	dateext
+	missingok
+	notifempty
+	compress
+	delaycompress
+	sharedscripts
+	postrotate
+		/usr/lib/rsyslog/rsyslog-rotate
+	endscript
+}

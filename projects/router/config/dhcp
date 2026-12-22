@@ -100,3 +100,31 @@ config dhcp 'guest'
 	option ra 'server'
 	option ra_slaac '1'
 
+config dhcp 'vpn'
+	option interface 'vpn'
+	option start '64'
+	option limit '190'
+	option leasetime '12h'
+	option dhcpv4 'server'
+	option dhcpv6 'disabled'
+	option ra 'disabled'
+	list dhcp_option '6,10.2.0.1'
+
+config host
+	option name 'tv'
+	option mac '14:ea:63:59:d4:5b'
+	option ip '192.168.30.79'
+
+config domain
+	option name 'tvbox'
+	option ip '192.168.1.252'
+
+config domain
+	option name 'pc'
+	option ip '192.168.1.207'
+
+config host
+	option name 'bedroom-tv'
+	option mac '4c:57:39:c9:cc:dd'
+	option ip '192.168.30.158'
+

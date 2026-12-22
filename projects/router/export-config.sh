@@ -14,7 +14,7 @@ for c in $CONFIGS; do
     > "$OUT/$c"
 done
 # Packages added on top of the stock image (stock list from the release's profiles.json is the baseline).
-{ ssh -o BatchMode=yes "$HOST" '. /etc/openwrt_release; echo "# OpenWrt $DISTRIB_RELEASE $DISTRIB_REVISION: packages added to the stock image"'; echo watchcat; } > "$OUT/extra-packages.txt"
+{ ssh -o BatchMode=yes "$HOST" '. /etc/openwrt_release; echo "# OpenWrt $DISTRIB_RELEASE $DISTRIB_REVISION: packages added to the stock image"'; echo watchcat; echo wireguard-tools; echo luci-proto-wireguard; } > "$OUT/extra-packages.txt"
 # Belt and braces: refuse to leave anything that looks like a secret.
-if grep -nE "(key|password)\s+'[^<]" "$OUT"/* | grep -v "<secret>"; then echo "possible secret left in export, aborting" >&2; exit 1; fi
+if grep -nE "(key|password)\s+'[^<]" "$OUT"/* | grep -vE "<secret>|option public_key "; then echo "possible secret left in export, aborting" >&2; exit 1; fi
 echo "exported to $OUT"

@@ -1,0 +1,3 @@
+# chain-append in input_iot: runs just before the zone's reject, so it sees exactly what is about to be blocked.
+# Broadcast/multicast discovery chatter (mDNS, SSDP, ...) is skipped; everything else is logged (rate-limited).
+meta pkttype unicast ct state new limit rate 10/minute burst 20 packets log prefix "fwlog blocked iot->router: " level info

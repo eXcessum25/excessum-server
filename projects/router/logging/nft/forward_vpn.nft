@@ -1,0 +1,2 @@
+# chain-append in forward_vpn: after the allowed forwards (wan, any exceptions), just before the reject.
+meta pkttype unicast ct state new limit rate 10/minute burst 20 packets log prefix "fwlog blocked vpn->other: " level info

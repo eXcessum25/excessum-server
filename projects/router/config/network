@@ -62,3 +62,47 @@ config interface 'guest'
 	option ipaddr '192.168.40.1/24'
 	option ip6assign '64'
 
+config interface 'proton'
+	option proto 'wireguard'
+	option private_key '<secret>'
+	list addresses '10.2.0.2/32'
+	option mtu '1412'
+
+config wireguard_proton 'proton_peer'
+	option public_key 'yDABIIjKHTfyA+J+cuHetkq2G6u+9yiRh3OsEEPS01M='
+	option endpoint_host '103.69.224.6'
+	option endpoint_port '51820'
+	list allowed_ips '0.0.0.0/0'
+	option route_allowed_ips '0'
+	option persistent_keepalive '25'
+	option description 'Proton NL477'
+
+config route 'proton_dns'
+	option interface 'proton'
+	option target '10.2.0.1/32'
+
+config route 'vpn_default'
+	option interface 'proton'
+	option target '0.0.0.0/0'
+	option table '100'
+
+config rule 'vpn_rule'
+	option src '192.168.50.0/24'
+	option lookup '100'
+	option priority '100'
+
+config rule 'vpn_killswitch'
+	option src '192.168.50.0/24'
+	option action 'unreachable'
+	option priority '101'
+
+config device 'br_vpn'
+	option name 'br-vpn'
+	option type 'bridge'
+	option bridge_empty '1'
+
+config interface 'vpn'
+	option device 'br-vpn'
+	option proto 'static'
+	option ipaddr '192.168.50.1/24'
+

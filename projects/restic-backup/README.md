@@ -1,6 +1,6 @@
 # restic-backup
 
-Daily backup of `/srv/excessum-server` to local storage using [restic](https://restic.net/).
+Daily backup of `/srv/excessum-server` (and the router logs in `/var/log/router`, see `projects/router/logging/`) to local storage using [restic](https://restic.net/).
 
 ## What gets backed up
 

@@ -1,0 +1,2 @@
+# chain-prepend in forward_lan: every new connection from the trusted LAN into IoT (still allowed; logged only).
+meta pkttype unicast oifname "br-iot" ct state new limit rate 30/minute burst 60 packets log prefix "fwlog lan->iot: " level info

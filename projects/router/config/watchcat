@@ -8,3 +8,11 @@ config watchcat
 	option pingperiod '30s'
 	option addressfamily 'ipv4'
 
+config watchcat 'proton'
+	option mode 'restart_iface'
+	option interface 'proton'
+	option period '5m'
+	option pinghosts '10.2.0.1'
+	option pingperiod '30s'
+	option addressfamily 'ipv4'
+
