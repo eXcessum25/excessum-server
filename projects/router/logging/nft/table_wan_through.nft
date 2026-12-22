@@ -1,0 +1,7 @@
+# table-append: a forward chain that runs AFTER fw4's (priority 1). Dropped/rejected packets never reach it, so it
+# only sees new connections from the internet that fw4 let through. There are no port forwards, so apart from the
+# ICMPv6 that IPv6 needs, this should stay empty: any line here is worth a look.
+chain fwlog_wan_through {
+	type filter hook forward priority 1; policy accept;
+	iifname "pppoe-wan" ct state new meta l4proto != ipv6-icmp limit rate 10/minute burst 20 packets log prefix "fwlog ALLOWED wan->inside: " level warn
+}

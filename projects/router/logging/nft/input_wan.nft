@@ -1,0 +1,3 @@
+# chain-append in input_wan: internet-side attempts on the router's SSH / web admin (blocked; logged, rate-limited).
+# Other internet scanning (~40 packets/min) is deliberately not logged.
+tcp dport { 22, 80, 443 } ct state new limit rate 10/minute burst 20 packets log prefix "fwlog blocked wan->router-admin: " level info

@@ -104,21 +104,6 @@ config rule
 	option family 'ipv6'
 	option target 'ACCEPT'
 
-config rule
-	option name 'Allow-IPSec-ESP'
-	option src 'wan'
-	option dest 'lan'
-	option proto 'esp'
-	option target 'ACCEPT'
-
-config rule
-	option name 'Allow-ISAKMP'
-	option src 'wan'
-	option dest 'lan'
-	option dest_port '500'
-	option proto 'udp'
-	option target 'ACCEPT'
-
 config zone 'work'
 	option name 'work'
 	option network 'work'
@@ -259,6 +244,30 @@ config rule 'iot_jellyfin_temp'
 	option family 'ipv4'
 	option target 'ACCEPT'
 
+config rule 'iot_ping'
+	option name 'IoT-Ping-Router'
+	option src 'iot'
+	option family 'ipv4'
+	option proto 'icmp'
+	option icmp_type 'echo-request'
+	option target 'ACCEPT'
+
+config rule 'guest_ping'
+	option name 'Guest-Ping-Router'
+	option src 'guest'
+	option family 'ipv4'
+	option proto 'icmp'
+	option icmp_type 'echo-request'
+	option target 'ACCEPT'
+
+config rule 'work_ping'
+	option name 'Work-Ping-Router'
+	option src 'work'
+	option family 'ipv4'
+	option proto 'icmp'
+	option icmp_type 'echo-request'
+	option target 'ACCEPT'
+
 config include 'fwlog_forward_guest'
 	option type 'nftables'
 	option path '/etc/firewall-log/forward_guest.nft'
@@ -307,9 +316,20 @@ config include 'fwlog_input_vpn'
 	option position 'chain-append'
 	option chain 'input_vpn'
 
+config include 'fwlog_input_wan'
+	option type 'nftables'
+	option path '/etc/firewall-log/input_wan.nft'
+	option position 'chain-append'
+	option chain 'input_wan'
+
 config include 'fwlog_input_work'
 	option type 'nftables'
 	option path '/etc/firewall-log/input_work.nft'
 	option position 'chain-append'
 	option chain 'input_work'
+
+config include 'fwlog_table_wan_through'
+	option type 'nftables'
+	option path '/etc/firewall-log/table_wan_through.nft'
+	option position 'table-append'
 

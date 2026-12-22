@@ -13,12 +13,14 @@ grep -qx /etc/firewall-log/ /etc/sysupgrade.conf || echo /etc/firewall-log/ >> /
 for s in \$(uci show firewall | sed -n 's/^firewall\.\(fwlog_[a-z_]*\)=include$/\1/p'); do uci delete firewall.\$s; done
 for f in /etc/firewall-log/*.nft; do
   chain=\$(basename \$f .nft); s=fwlog_\$chain
-  [ \$chain = forward_lan ] && pos=chain-prepend || pos=chain-append
   uci set firewall.\$s=include
   uci set firewall.\$s.type=nftables
   uci set firewall.\$s.path=\$f
-  uci set firewall.\$s.position=\$pos
-  uci set firewall.\$s.chain=\$chain
+  case \$chain in
+    table_*) uci set firewall.\$s.position=table-append ;;
+    forward_lan) uci set firewall.\$s.position=chain-prepend; uci set firewall.\$s.chain=\$chain ;;
+    *) uci set firewall.\$s.position=chain-append; uci set firewall.\$s.chain=\$chain ;;
+  esac
 done
 uci commit firewall
 fw4 check

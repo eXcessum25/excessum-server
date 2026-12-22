@@ -73,6 +73,15 @@ review the diff, commit). It is documentation and a rebuild reference, not somet
   delivered (GL firmware 4.8.4), plus separate copies of each partition. The `factory` partition (Wi-Fi
   calibration + MACs) is irreplaceable; see the README in that folder.
 
+## Internet-facing hardening (2026-12-22)
+
+- WAN zone: input REJECT, forward DROP, no port forwards, no UPnP. Still open from WAN: OpenWrt's defaults for
+  ping, DHCP/DHCPv6, IGMP/MLD and ICMPv6 (IPv6 needs it). The default `Allow-IPSec-ESP` / `Allow-ISAKMP`
+  rules were deleted (not used; over IPv6 they let ESP/IKE reach LAN hosts).
+- dropbear (`Interface lan`) and uhttpd/LuCI (`192.168.1.254:80/443` only) listen on the LAN only, so they no
+  longer rely on the firewall alone. LuCI over IPv6 is therefore gone; use `http://192.168.1.254`.
+- IoT, Guest and Work may ping the router (`*-Ping-Router` rules); devices use it as a gateway check.
+
 ## Logging (added 2026-12-22)
 
 The router's own log (`logread`, 128 KB in RAM, lost on reboot) is also sent over TCP to rsyslog on the
@@ -84,6 +93,11 @@ rotation, 365 days, included in the restic backup):
   - `fwlog blocked <zone>->router` / `<zone>->other`: new connections from iot/guest/work/vpn about to be
     rejected (placed just before each zone's reject jump).
   - `fwlog lan->iot`: every new connection from the trusted LAN into IoT (allowed, logged only).
+  - `fwlog blocked wan->router-admin`: internet-side attempts on the router's SSH/web admin (22/80/443).
+    The rest of the internet scanning (~40 packets/min, all blocked) is deliberately not logged.
+  - `fwlog ALLOWED wan->inside`: new connections from the internet that the firewall let THROUGH (a chain
+    after fw4's, so it sees only accepted packets; ICMPv6 excluded). There are no port forwards, so this
+    should stay empty: any line here needs a look.
   - The rule is a blocklist: everything is logged except broadcast/multicast (`meta pkttype unicast`, which
     nft shows as `pkttype host`). Add exclusions for proven-harmless noise in the `.nft` files. Each rule is
     rate-limited (10/min, lan->iot 30/min), and the limit is shared per rule, so a chatty device can hide others.
@@ -109,7 +123,8 @@ Note for running long commands detached on the router: use `(trap "" HUP; cmd) <
   must survive the SSH session closing (plain `&` or `nohup` does not: there is no `nohup`, and the job dies
   with the session), so detach it with `setsid` and check it is really running:
   `ssh flint 'sysupgrade -b /tmp/pre.tar.gz; (setsid sh -c "sleep 300; sysupgrade -r /tmp/pre.tar.gz; reboot" </dev/null >/dev/null 2>&1 &); sleep 1; pgrep -f "sleep 300"'`
-  ... apply, test from a NEW ssh session ... `ssh flint 'pkill -f "sleep 300"'` to cancel.
+  ... apply, test from a NEW ssh session ... cancel with `ssh flint 'for p in $(ps w | grep "[s]leep 300" | awk "{print \$1}"); do kill $p; done'`
+  (no `pkill` on the router).
 - 25.12 dnsmasq bug (openwrt#25067): every `dhcp` section must have `option dhcpv4 'server'` explicitly,
   or DHCP silently does nothing on that network. Matters when adding VLANs.
 
@@ -147,4 +162,4 @@ Keep `192.168.x.0/24` per segment (the server's `LAN_SUBNETS=192.168.0.0/16` alr
   ~1 min after the ONT cable moved.
 - 2026-12-21: added isolated `work`, `iot` (reachable one-way from `lan`) and `guest` networks.
 - 2026-12-21: added `Battersea-VPN` (Proton WireGuard, isolated, kill switch).
-- 2026-12-22: remote logging to the server and firewall logging (see Logging).
+- 2026-12-22: remote logging to the server and firewall logging (see Logging); internet-facing hardening.
