@@ -15,6 +15,10 @@
 --   playlist_url  M3U URL (default: Tuliprox "jellyfin" user, Sport + TV groups)
 --   tabs          comma-separated group names to show, in order (default: every group in playlist order)
 --   all_tab       yes/no, add a final "All" tab (default yes)
+--   extra_playlist  path to a LOCAL M3U merged into the channel set (its group-title becomes a tab).
+--                   Defaults to the installed radio.m3u, so a "Radio" tab of audio streams appears
+--                   automatically; set empty to drop it, or point elsewhere for your own list.
+--   start_tab     name of the tab to open on; opens the menu there instead of resuming (default: resume last)
 --
 -- Pure functions (parse_m3u, build_tabs, sort_key) are returned as a table when this file is loaded
 -- outside mpv (global `mp` is nil), so they can be unit-tested with plain lua/luajit.
@@ -101,6 +105,8 @@ local opts = {
   playlist_url = "http://server:8901/get.php?username=jellyfin&password=jellyfin&type=m3u_plus&output=ts",
   tabs = "",
   all_tab = true,
+  extra_playlist = "/usr/local/share/tv-channels/radio.m3u",
+  start_tab = "",
 }
 options.read_options(opts, "tv-channels")
 
@@ -147,6 +153,13 @@ local function load_channels()
   local text, src = fetch_playlist()
   if not text then return false end
   local chans = M.parse_m3u(text)
+  -- Merge an optional local playlist (e.g. radio): its group-title becomes a tab.
+  if opts.extra_playlist ~= "" then
+    local xt = read_file(opts.extra_playlist)
+    if xt then
+      for _, c in ipairs(M.parse_m3u(xt)) do chans[#chans + 1] = c end
+    end
+  end
   if #chans == 0 then return false end
   tabs = M.build_tabs(chans, opts.tabs, opts.all_tab)
   if #tabs == 0 then return false end
@@ -357,6 +370,12 @@ end
 mp.add_timeout(0.2, function()
   if not load_channels() then
     show_banner({ name = "No channel list" }, "Tuliprox not reachable and no cached playlist")
+    return
+  end
+  -- start_tab: open the menu on a named tab (e.g. "Radio") instead of resuming.
+  if opts.start_tab ~= "" then
+    for i, tb in ipairs(tabs) do if tb.name == opts.start_tab then cur_tab = i end end
+    open_menu()
     return
   end
   local last = read_file(LAST)

@@ -1,0 +1,9 @@
+#EXTM3U
+# Merged into tv-channels as a "Radio" tab (audio-only mpv streams).
+# Verified audio/mpeg (Global / musicradio feeds), 2026-12-26.
+#EXTINF:-1 group-title="Radio",Heart
+http://media-ice.musicradio.com/HeartUKMP3
+#EXTINF:-1 group-title="Radio",Smooth
+http://media-ice.musicradio.com/SmoothUKMP3
+#EXTINF:-1 group-title="Radio",Classic FM
+http://media-ice.musicradio.com/ClassicFMMP3
