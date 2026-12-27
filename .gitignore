@@ -3,3 +3,9 @@
 # Tailscale certificates (private key material — never commit)
 *.crt
 *.key
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Local (per-machine) Claude Code settings
+.claude/settings.local.json
