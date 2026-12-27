@@ -1,16 +1,41 @@
 #!/bin/sh
 # Live TV / Radio under cage. $1 = optional start tab (e.g. "Radio").
-# Pin 1080p before mpv for the same reason as VacuumTube (the TV defaults to
-# 4K@24, which the Pi's V3D cannot drive -> black screen).
-i=0
-while [ $i -lt 20 ]; do
-  wlr-randr --output HDMI-A-2 --mode 1920x1080@60 >/dev/null 2>&1
-  if wlr-randr 2>/dev/null | grep -i current | grep -q "1920x1080"; then
-    break
-  fi
-  i=$((i+1)); sleep 0.5
-done
+# mpv reads the controller via SDL (--input-gamepad). Same fix as Moonlight: our
+# hidraw-disable udev rule makes SDL's HIDAPI backend claim-then-drop the Xbox pad
+# instead of falling back to evdev, so turn HIDAPI off (and steer the joystick
+# layer to scan /dev/input directly). Without this the pad is dead in TV/Radio.
+export SDL_JOYSTICK_HIDAPI=0
+export SDL_JOYSTICK_DISABLE_UDEV=1
+
+# Pin 1080p before mpv (the TV defaults to 4K@24, which the Pi's V3D cannot drive
+# -> black screen). Prefer **50 Hz**: UK IPTV is 25/50 fps, so a 50 Hz output gives
+# an even 2:2 / 1:1 frame cadence; 25 fps on a 60 Hz output judders (a 2:3 pattern
+# that looks like constant stutter). Fall back to 60 Hz if there is no 1080p50 mode.
+pin_mode() {               # $1 = WxH@Hz
+  res=${1%@*}; hz=${1#*@}
+  i=0
+  while [ $i -lt 10 ]; do
+    wlr-randr --output HDMI-A-2 --mode "$1" >/dev/null 2>&1
+    cur=$(wlr-randr 2>/dev/null | grep -i current)
+    if echo "$cur" | grep -q "$res" && echo "$cur" | grep -q "$hz"; then
+      return 0
+    fi
+    i=$((i + 1)); sleep 0.4
+  done
+  return 1
+}
+pin_mode 1920x1080@50 || pin_mode 1920x1080@60
+
+# Pi video path: the shared launcher's default GL output (--vo=gpu) judders on the
+# Pi for 25 fps streams even though the stream is light (smooth on the laptop). The
+# fix that worked is the libplacebo output (--vo=gpu-next), which paces frames to
+# the refresh properly. These IPTV streams are only 720p25, so software decode (the
+# launcher's --hwdec=auto-copy) keeps up fine; the real win is the video output, not
+# the decoder. (Hardware --hwdec=v4l2m2m does decode on the bcm2835-codec but its
+# frames don't import into mpv's GL/GLES output here -> blue screen, so leave it off.)
+# Appended as mpv options by the tv-channels launcher; later flags win.
+MPV_PI="--vo=gpu-next"
 if [ -n "$1" ]; then
-  exec /usr/local/bin/tv-channels --script-opts="tv-channels-start_tab=$1"
+  exec /usr/local/bin/tv-channels --script-opts="tv-channels-start_tab=$1" $MPV_PI
 fi
-exec /usr/local/bin/tv-channels
+exec /usr/local/bin/tv-channels $MPV_PI
