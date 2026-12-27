@@ -1,0 +1,8 @@
+pcm.!default {
+    type plug
+    slave.pcm "hw:vc4hdmi1,0"
+}
+ctl.!default {
+    type hw
+    card vc4hdmi1
+}

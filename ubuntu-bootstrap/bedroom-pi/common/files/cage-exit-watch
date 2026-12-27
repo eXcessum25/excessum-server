@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+# Shared exit watcher for cage-hosted apps (VacuumTube, Jellyfin, TV).
+# Watches the Xbox pad for Start + View(Back) + LB + RB held together (the same
+# combo Moonlight uses to quit) and kills cage, so the app exits and systemd's
+# ExecStopPost returns to the menu.
+import struct, time, subprocess
+BTN_TL, BTN_TR, BTN_SELECT, BTN_START = 310, 311, 314, 315
+COMBO = {BTN_TL, BTN_TR, BTN_SELECT, BTN_START}
+EV_KEY = 0x01
+FMT = "llHHi"; SZ = struct.calcsize(FMT)
+
+def find_pad():
+    name = None
+    try:
+        for line in open("/proc/bus/input/devices"):
+            line = line.rstrip("\n")
+            if line.startswith("N: Name="):
+                name = line.split("=", 1)[1].strip("\"")
+            elif line.startswith("H: Handlers=") and name == "Xbox Wireless Controller" and " js" in line + " ":
+                for h in line.split("=", 1)[1].split():
+                    if h.startswith("event"):
+                        return "/dev/input/" + h
+            elif line == "":
+                name = None
+    except Exception:
+        pass
+    return None
+
+def main():
+    path = None
+    while path is None:
+        path = find_pad()
+        if path is None:
+            time.sleep(2)
+    try:
+        f = open(path, "rb")
+    except Exception:
+        return
+    down = set()
+    while True:
+        data = f.read(SZ)
+        if not data:
+            return
+        _, _, etype, code, val = struct.unpack(FMT, data)
+        if etype != EV_KEY:
+            continue
+        if val == 1:
+            down.add(code)
+        elif val == 0:
+            down.discard(code)
+        if COMBO.issubset(down):
+            subprocess.run(["pkill", "-x", "cage"])
+            return
+
+main()

@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+# Xbox controller -> keyboard bridge for Couchfin (which is remote/keyboard-driven,
+# with no native gamepad support). Reads the pad's evdev node and emits key events
+# through /dev/uinput so Couchfin sees a normal keyboard. Also handles the standard
+# quit combo (LB+RB+View+Menu) by exiting sway, so the app returns to the menu like
+# the cage apps do.
+#
+# Needs python3-evdev and read access to /dev/uinput + /dev/input (groups input).
+import sys, time, signal, subprocess
+from evdev import InputDevice, UInput, ecodes as e, list_devices
+
+PAD_NAMES = ("Xbox Wireless Controller", "Xbox", "X-Box", "Microsoft X-Box")
+
+# Button (EV_KEY) -> key to emit. Couchfin: Arrows, OK/Enter, Back/Esc, Home, Menu.
+BTN_MAP = {
+    e.BTN_SOUTH:  e.KEY_ENTER,     # A  -> OK
+    e.BTN_EAST:   e.KEY_ESC,       # B  -> Back
+    e.BTN_WEST:   e.KEY_BACKSPACE, # X  -> (spare / delete in search)
+    e.BTN_NORTH:  e.KEY_MENU,      # Y  -> Menu
+    e.BTN_START:  e.KEY_HOMEPAGE,  # Menu(hamburger) -> Home
+    e.BTN_SELECT: e.KEY_ESC,       # View -> Back
+    e.BTN_MODE:   e.KEY_HOMEPAGE,  # Guide -> Home
+    e.BTN_TL:     e.KEY_PAGEUP,
+    e.BTN_TR:     e.KEY_PAGEDOWN,
+}
+# Quit combo: hold LB+RB+View+Menu together (same as the cage apps' exit).
+QUIT_COMBO = {e.BTN_TL, e.BTN_TR, e.BTN_SELECT, e.BTN_START}
+
+DIR_KEYS = {"up": e.KEY_UP, "down": e.KEY_DOWN, "left": e.KEY_LEFT, "right": e.KEY_RIGHT}
+DEAD = 12000          # left-stick deadzone (axis range ~ -32768..32767)
+REPEAT_FIRST = 0.42   # s before a held direction repeats
+REPEAT_NEXT = 0.14    # s between repeats
+
+
+# Never grab our own emitted keyboard or Couchfin's remote helper.
+EXCLUDE = ("couchfin", "-kbd", "virtual")
+
+
+def find_pad():
+    for path in list_devices():
+        try:
+            d = InputDevice(path)
+        except Exception:
+            continue
+        nm = (d.name or "").lower()
+        if any(x in nm for x in EXCLUDE):
+            continue
+        caps = d.capabilities().get(e.EV_KEY, [])
+        # Require real gamepad buttons so we pick the pad's gamepad node, not its
+        # companion "... Keyboard"/"... Mouse"/"... Consumer Control" nodes.
+        if (e.BTN_GAMEPAD in caps) or (e.BTN_SOUTH in caps):
+            return d
+    return None
+
+
+def main():
+    dev = None
+    for _ in range(60):
+        dev = find_pad()
+        if dev:
+            break
+        time.sleep(1)
+    if not dev:
+        print("couchfin-pad: no gamepad found", file=sys.stderr)
+        return 0
+    print("couchfin-pad: using", dev.path, dev.name, file=sys.stderr)
+
+    ui = UInput({e.EV_KEY: sorted(set(list(BTN_MAP.values()) + list(DIR_KEYS.values())))},
+                name="couchfin-pad-kbd")
+    held = set()        # currently-pressed pad buttons
+    dirs = {"x": 0, "y": 0}   # current directional state from hat/stick (-1/0/1)
+    cur_dir = None      # ("x"/"y", sign) currently auto-repeating
+    next_fire = 0.0
+
+    def tap(key):
+        ui.write(e.EV_KEY, key, 1); ui.syn()
+        ui.write(e.EV_KEY, key, 0); ui.syn()
+
+    def dir_key():
+        if dirs["x"] < 0: return ("left", DIR_KEYS["left"])
+        if dirs["x"] > 0: return ("right", DIR_KEYS["right"])
+        if dirs["y"] < 0: return ("up", DIR_KEYS["up"])
+        if dirs["y"] > 0: return ("down", DIR_KEYS["down"])
+        return None
+
+    stop = {"q": False}
+    signal.signal(signal.SIGTERM, lambda *a: stop.update(q=True))
+
+    while not stop["q"]:
+        r = dev.fd
+        import select
+        rr, _, _ = select.select([r], [], [], 0.05)
+        now = time.time()
+        if rr:
+            for ev in dev.read():
+                if ev.type == e.EV_KEY:
+                    if ev.value == 1:
+                        held.add(ev.code)
+                    elif ev.value == 0:
+                        held.discard(ev.code)
+                    if QUIT_COMBO.issubset(held):
+                        subprocess.run(["swaymsg", "exit"], check=False)
+                        stop["q"] = True
+                        break
+                    if ev.value == 1 and ev.code in BTN_MAP:
+                        tap(BTN_MAP[ev.code])
+                elif ev.type == e.EV_ABS:
+                    if ev.code == e.ABS_HAT0X:
+                        dirs["x"] = (1 if ev.value > 0 else -1 if ev.value < 0 else 0)
+                    elif ev.code == e.ABS_HAT0Y:
+                        dirs["y"] = (1 if ev.value > 0 else -1 if ev.value < 0 else 0)
+                    elif ev.code == e.ABS_X:
+                        dirs["x"] = (1 if ev.value > DEAD else -1 if ev.value < -DEAD else 0)
+                    elif ev.code == e.ABS_Y:
+                        dirs["y"] = (1 if ev.value > DEAD else -1 if ev.value < -DEAD else 0)
+        # directional auto-repeat
+        d = dir_key()
+        if d is None:
+            cur_dir = None
+        else:
+            name, key = d
+            if cur_dir != name:
+                cur_dir = name
+                tap(key)
+                next_fire = now + REPEAT_FIRST
+            elif now >= next_fire:
+                tap(key)
+                next_fire = now + REPEAT_NEXT
+    try:
+        ui.close()
+    except Exception:
+        pass
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

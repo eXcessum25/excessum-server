@@ -1,0 +1,13 @@
+#!/bin/sh
+# Launch the Couchfin sway kiosk. Pi-specific renderer env (per Couchfin's
+# docs/raspberry-pi.md) must be set BEFORE sway starts: use the V3D GLES
+# renderer, not llvmpipe (software).
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export WLR_RENDERER=gles2
+export WLR_RENDER_DRM_DEVICE=/dev/dri/renderD128
+export LIBSEAT_BACKEND=seatd
+# HDMI audio (TV = vc4hdmi1, HDMI-A-2), no sound server. Couchfin's UI sound
+# engine ("sounds": false in config.json) is disabled so it does not hold the
+# HDMI card open; mpv then opens it directly. plughw converts odd rates/formats.
+export COUCHFIN_MPV_ARGS="--ao=alsa --audio-device=alsa/plughw:CARD=vc4hdmi1,DEV=0"
+exec sway -c /usr/local/share/bedroom-menu/couchfin-sway.conf

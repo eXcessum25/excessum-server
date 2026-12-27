@@ -1,0 +1,25 @@
+[Unit]
+Description=Couchfin (Jellyfin TV client) via sway
+Conflicts=menu.service getty@tty1.service
+After=menu.service bluetooth.target sound.target seatd.service
+Wants=seatd.service
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+# NOTE: deliberately NO PAMName=login. cage/sway get their seat from seatd
+# (LIBSEAT_BACKEND=seatd); a PAM login session is not needed and, for the old
+# flatpak Jellyfin client, actually broke its dbus proxy. linger is enabled for
+# pi so /run/user/1000 + its bus exist without an interactive login.
+Environment=HOME=/home/pi
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+TimeoutStartSec=120
+ExecStartPre=/bin/sleep 2
+ExecStart=/usr/local/sbin/couchfin-run
+ExecStopPost=/usr/bin/sudo /usr/local/sbin/tvbox menu
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target

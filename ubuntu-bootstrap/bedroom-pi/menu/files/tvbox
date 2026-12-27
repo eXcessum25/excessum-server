@@ -1,0 +1,26 @@
+#!/bin/sh
+# Privileged launcher/helper for the bedroom media box.
+# The menu (running as user `pi`) calls these via sudo. Every verb below is an
+# EXACT command whitelisted in /etc/sudoers.d/tvbox -- no wildcards, no args that
+# reach a shell -- so `pi` can start exactly these units and nothing else.
+N=bedroom-sleep
+
+case "$1" in
+  menu)        exec systemctl --no-block start menu.service ;;
+  moonlight)   exec systemctl --no-block start moonlight.service ;;
+  vacuumtube)  exec systemctl --no-block start vacuumtube.service ;;
+  jellyfin)    exec systemctl --no-block start couchfin.service ;;
+  tv)          exec systemctl --no-block start tv.service ;;
+  radio)       exec systemctl --no-block start radio.service ;;
+  sleep30|sleep60|sleep120)
+               mins=${1#sleep}
+               systemctl stop "$N.timer" 2>/dev/null
+               systemctl reset-failed "$N.service" "$N.timer" 2>/dev/null
+               exec systemd-run --on-active="${mins}min" --unit="$N" \
+                    /usr/local/sbin/bedroom-sleep-now ;;
+  sleepcancel) systemctl stop "$N.timer" 2>/dev/null
+               systemctl reset-failed "$N.service" "$N.timer" 2>/dev/null
+               exit 0 ;;
+  *) echo "usage: tvbox {menu|moonlight|vacuumtube|jellyfin|tv|radio|sleep30|sleep60|sleep120|sleepcancel}" >&2
+     exit 2 ;;
+esac

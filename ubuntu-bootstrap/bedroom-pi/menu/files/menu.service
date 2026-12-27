@@ -1,0 +1,26 @@
+[Unit]
+Description=Bedroom media-box menu (launcher shell)
+# The menu is the base "shell": it owns tty1/the display when nothing else runs.
+# App services declare Conflicts=menu.service, so starting one stops the menu;
+# their ExecStopPost runs `tvbox menu` to bring it back.
+Conflicts=getty@tty1.service
+After=systemd-user-sessions.service bluetooth.target sound.target
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+PAMName=login
+TTYPath=/dev/tty1
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+Environment=HOME=/home/pi
+ExecStart=/usr/bin/python3 /usr/local/share/bedroom-menu/menu.py
+# Only restart on a real crash. A normal stop (an app taking over via Conflicts=)
+# must NOT trigger a restart, or the menu would fight the app for the display.
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

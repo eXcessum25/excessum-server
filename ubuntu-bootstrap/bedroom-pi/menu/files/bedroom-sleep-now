@@ -1,0 +1,21 @@
+#!/bin/sh
+# Fired by the sleep timer (see `tvbox sleep30|60|120`). Stops whatever is
+# playing, puts the TV into standby over HDMI-CEC, and returns to the menu.
+#
+# It deliberately does NOT power the Pi off: the box has no remote wake, so a
+# power-off would mean physically replugging it. "Sleep" here = stop + screen off.
+
+for u in moonlight vacuumtube couchfin tv; do
+  systemctl stop "$u.service" 2>/dev/null
+done
+
+# TV standby. Prefer the kernel CEC adapter via v4l-utils (cec-ctl); fall back to
+# libcec's cec-client. (Which one works depends on the TV -- test on the set.)
+if command -v cec-ctl >/dev/null 2>&1 && [ -e /dev/cec0 ]; then
+  cec-ctl -d /dev/cec0 --playback >/dev/null 2>&1
+  cec-ctl -d /dev/cec0 --to 0 --standby >/dev/null 2>&1
+elif command -v cec-client >/dev/null 2>&1; then
+  echo "standby 0" | cec-client -s -d 1 >/dev/null 2>&1
+fi
+
+systemctl --no-block start menu.service

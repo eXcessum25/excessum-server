@@ -1,0 +1,3 @@
+# Installed as /etc/sudoers.d/tvbox (mode 0440). Lets the menu (user `pi`) start
+# each app and the sleep timer -- exact commands only, no wildcards.
+pi ALL=(root) NOPASSWD: /usr/local/sbin/tvbox menu, /usr/local/sbin/tvbox moonlight, /usr/local/sbin/tvbox vacuumtube, /usr/local/sbin/tvbox jellyfin, /usr/local/sbin/tvbox tv, /usr/local/sbin/tvbox radio, /usr/local/sbin/tvbox sleep30, /usr/local/sbin/tvbox sleep60, /usr/local/sbin/tvbox sleep120, /usr/local/sbin/tvbox sleepcancel

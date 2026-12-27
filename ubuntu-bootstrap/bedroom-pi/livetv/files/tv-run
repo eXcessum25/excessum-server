@@ -1,0 +1,16 @@
+#!/bin/sh
+# Live TV / Radio under cage. $1 = optional start tab (e.g. "Radio").
+# Pin 1080p before mpv for the same reason as VacuumTube (the TV defaults to
+# 4K@24, which the Pi's V3D cannot drive -> black screen).
+i=0
+while [ $i -lt 20 ]; do
+  wlr-randr --output HDMI-A-2 --mode 1920x1080@60 >/dev/null 2>&1
+  if wlr-randr 2>/dev/null | grep -i current | grep -q "1920x1080"; then
+    break
+  fi
+  i=$((i+1)); sleep 0.5
+done
+if [ -n "$1" ]; then
+  exec /usr/local/bin/tv-channels --script-opts="tv-channels-start_tab=$1"
+fi
+exec /usr/local/bin/tv-channels

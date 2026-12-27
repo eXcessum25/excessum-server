@@ -1,0 +1,29 @@
+[Unit]
+Description=Moonlight game stream (Steam Big Picture)
+Conflicts=menu.service getty@tty1.service
+After=menu.service bluetooth.target sound.target
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+PAMName=login
+TTYPath=/dev/tty1
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+Environment=HOME=/home/pi
+# Controller fix: our udev rule disables the pad's hidraw node (to force xpadneo's evdev
+# path), but SDL's HIDAPI backend claims Xbox pads via hidraw, fails, and won't fall back to
+# evdev -- so SDL sees no gamepad. HIDAPI=0 makes SDL use its evdev joystick backend instead.
+# (DISABLE_UDEV also steers SDL's joystick layer to scan /dev/input directly.) See README.
+Environment=SDL_JOYSTICK_DISABLE_UDEV=1
+Environment=SDL_JOYSTICK_HIDAPI=0
+TimeoutStartSec=120
+# Wake the gaming PC (Wake-on-LAN) and wait for Sunshine before streaming.
+ExecStartPre=-/usr/local/sbin/pc-wake
+# A stale host session blocks a fresh launch; quitting is wrapped so it can't hang the unit.
+ExecStartPre=-/usr/bin/timeout 8 /usr/bin/moonlight-qt quit pc
+ExecStart=/usr/bin/moonlight-qt stream pc "Steam Big Picture" --resolution 1920x1080 --fps 60
+ExecStopPost=/usr/bin/sudo /usr/local/sbin/tvbox menu
+TimeoutStopSec=20

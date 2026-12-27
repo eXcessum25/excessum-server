@@ -1,0 +1,21 @@
+[Unit]
+Description=Radio (tv-channels opened on the Radio tab) under cage
+Conflicts=menu.service getty@tty1.service
+After=menu.service bluetooth.target sound.target seatd.service
+Wants=seatd.service
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+PAMName=login
+TTYPath=/dev/tty1
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+Environment=HOME=/home/pi
+TimeoutStartSec=90
+ExecStartPre=/bin/sleep 2
+ExecStart=/bin/sh -c "/usr/local/sbin/cage-exit-watch & _w=$!; /usr/bin/cage -- /usr/local/sbin/tv-run Radio; kill $_w 2>/dev/null; exit 0"
+ExecStopPost=/usr/bin/sudo /usr/local/sbin/tvbox menu
+TimeoutStopSec=20

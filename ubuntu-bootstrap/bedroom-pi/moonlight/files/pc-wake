@@ -1,0 +1,26 @@
+#!/bin/bash
+# Wake the gaming PC via Wake-on-LAN, then wait for Sunshine before Moonlight streams.
+MAC="d8:43:ae:a1:69:06"
+HOST="pc"
+PORT=47989   # Sunshine HTTP
+
+# Already up? nothing to do.
+if timeout 2 bash -c ">/dev/tcp/$HOST/$PORT" 2>/dev/null; then exit 0; fi
+
+# Send magic packet (global broadcast, ports 9 and 7).
+python3 - "$MAC" <<"PY"
+import socket, sys
+mac = sys.argv[1].replace(":", "").replace("-", "")
+pkt = b"\xff"*6 + bytes.fromhex(mac)*16
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+for port in (9, 7):
+    s.sendto(pkt, ("255.255.255.255", port))
+PY
+
+# Wait up to 75s for Sunshine to answer.
+for i in $(seq 1 75); do
+  if timeout 2 bash -c ">/dev/tcp/$HOST/$PORT" 2>/dev/null; then exit 0; fi
+  sleep 1
+done
+exit 0   # never block the launch; Moonlight will still try
